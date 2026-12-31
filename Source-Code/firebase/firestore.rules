@@ -15,11 +15,16 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.admin == true;
     }
 
-    // 1. Users collection: owner can read/write own profile; admins can read.
+    // 1. Users collection: owner can read/write own profile with field length bounds; admins can read.
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
       allow create, update: if isOwner(userId)
-        && request.resource.data.keys().hasAll(['name', 'email']);
+        && request.resource.data.keys().hasAll(['name', 'email'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254;
       allow delete: if isOwner(userId) || isAdmin();
 
       // Offline & cross-device sync subcollection

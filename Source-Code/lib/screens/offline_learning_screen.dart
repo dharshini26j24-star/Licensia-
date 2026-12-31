@@ -179,19 +179,21 @@ class _OfflineLearningScreenState extends State<OfflineLearningScreen> {
                                     size: 20,
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(
-                                    sync.isOnline
-                                        ? (isTamil
-                                            ? 'இணையம் இணைக்கப்பட்டுள்ளது'
-                                            : 'ONLINE • AUTO-SYNC READY')
-                                        : (isTamil
-                                            ? 'ஆஃப்லைன் பயன்முறை'
-                                            : 'OFFLINE MODE • SAVING LOCALLY'),
-                                    style: const TextStyle(
-                                      color: Colors.white70,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.8,
-                                      fontSize: 12,
+                                  Expanded(
+                                    child: Text(
+                                      sync.isOnline
+                                          ? (isTamil
+                                              ? 'இணையம் இணைக்கப்பட்டுள்ளது'
+                                              : 'ONLINE • AUTO-SYNC READY')
+                                          : (isTamil
+                                              ? 'ஆஃப்லைன் பயன்முறை'
+                                              : 'OFFLINE MODE • SAVING LOCALLY'),
+                                      style: const TextStyle(
+                                        color: Colors.white70,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.8,
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -360,11 +362,13 @@ class _OfflineLearningScreenState extends State<OfflineLearningScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              isTamil
-                                  ? 'பதிவிறக்கக்கூடிய பாடத்தொகுப்புகள்'
-                                  : 'Downloadable Learning Modules',
-                              style: theme.textTheme.titleLarge,
+                            Expanded(
+                              child: Text(
+                                isTamil
+                                    ? 'பதிவிறக்கக்கூடிய பாடத்தொகுப்புகள்'
+                                    : 'Downloadable Learning Modules',
+                                style: theme.textTheme.titleLarge,
+                              ),
                             ),
                             if (sync.downloadedModuleCount > 0)
                               TextButton.icon(

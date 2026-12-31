@@ -1,48 +1,44 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+import '../utils/input_validators.dart';
 
 /// Firebase Authentication service supporting registration, login, logout,
-/// password reset, email verification, and anonymous guest access.
+/// password reset, email verification, and anonymous guest access with
+/// safe offline/uninitialized guards.
 class AuthService {
   AuthService._();
 
   static final AuthService instance = AuthService._();
 
-  FirebaseAuth get _auth => FirebaseAuth.instance;
+  bool get isFirebaseReady => Firebase.apps.isNotEmpty;
 
-  User? get currentUser => _auth.currentUser;
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
-  bool get isGuest => _auth.currentUser?.isAnonymous ?? false;
-  bool get isEmailVerified => _auth.currentUser?.emailVerified ?? false;
-
-  static String? validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Email is required';
+  FirebaseAuth get _auth {
+    if (!isFirebaseReady) {
+      throw FirebaseAuthException(
+        code: 'firebase-not-configured',
+        message:
+            'Firebase is not configured yet. Continue as Guest or configure Firebase credentials.',
+      );
     }
-    final emailRegex = RegExp(r'^[\w\.\-]+@([\w\-]+\.)+[a-zA-Z]{2,}$');
-    if (!emailRegex.hasMatch(value.trim())) {
-      return 'Enter a valid email address';
-    }
-    return null;
+    return FirebaseAuth.instance;
   }
 
-  static String? validatePassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Password is required';
-    }
-    if (value.length < 8) {
-      return 'Password must be at least 8 characters';
-    }
-    if (!RegExp(r'[A-Z]').hasMatch(value)) {
-      return 'Include at least one uppercase letter';
-    }
-    if (!RegExp(r'[a-z]').hasMatch(value)) {
-      return 'Include at least one lowercase letter';
-    }
-    if (!RegExp(r'[0-9]').hasMatch(value)) {
-      return 'Include at least one number';
-    }
-    return null;
-  }
+  User? get currentUser =>
+      isFirebaseReady ? FirebaseAuth.instance.currentUser : null;
+
+  Stream<User?> get authStateChanges => isFirebaseReady
+      ? FirebaseAuth.instance.authStateChanges()
+      : Stream<User?>.value(null);
+
+  bool get isGuest => currentUser?.isAnonymous ?? false;
+  bool get isEmailVerified => currentUser?.emailVerified ?? false;
+
+  static String? validateEmail(String? value) =>
+      InputValidators.validateEmail(value);
+
+  static String? validatePassword(String? value) =>
+      InputValidators.validatePassword(value);
 
   Future<UserCredential> registerWithEmail({
     required String email,
@@ -75,14 +71,15 @@ class AuthService {
   }
 
   Future<void> sendEmailVerification() async {
-    await _auth.currentUser?.sendEmailVerification();
+    await currentUser?.sendEmailVerification();
   }
 
   Future<void> reloadUser() async {
-    await _auth.currentUser?.reload();
+    await currentUser?.reload();
   }
 
-  Future<void> signOut() {
-    return _auth.signOut();
+  Future<void> signOut() async {
+    if (!isFirebaseReady) return;
+    await FirebaseAuth.instance.signOut();
   }
 }

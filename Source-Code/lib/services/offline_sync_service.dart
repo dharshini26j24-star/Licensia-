@@ -111,7 +111,9 @@ class OfflineSyncService extends ChangeNotifier {
   Future<void> _initConnectivityWatcher() async {
     try {
       final connectivity = Connectivity();
-      final current = await connectivity.checkConnectivity();
+      final current = await connectivity
+          .checkConnectivity()
+          .timeout(const Duration(milliseconds: 500));
       _isOnline = _hasConnection(current);
 
       await _connectivitySub?.cancel();

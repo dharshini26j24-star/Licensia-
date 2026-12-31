@@ -126,9 +126,11 @@ class _LicenseComparisonScreenState extends State<LicenseComparisonScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                'Filter Licenses (${licenses.length}/6 shown)',
-                                style: theme.textTheme.titleMedium,
+                              Expanded(
+                                child: Text(
+                                  'Filter Licenses (${licenses.length}/6 shown)',
+                                  style: theme.textTheme.titleMedium,
+                                ),
                               ),
                               if (_onlyCommercial ||
                                   _onlyAdaptations ||
@@ -362,7 +364,9 @@ class _ComparisonRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          Flexible(
+            child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          ),
           const SizedBox(width: 8),
           child,
         ],

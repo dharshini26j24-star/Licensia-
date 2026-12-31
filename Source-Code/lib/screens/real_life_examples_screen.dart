@@ -136,9 +136,11 @@ class _RealLifeExamplesScreenState extends State<RealLifeExamplesScreen> {
                             children: [
                               Icon(Icons.verified_outlined, color: colors.primary),
                               const SizedBox(width: 8),
-                              Text(
-                                'TASL Attribution Formula:',
-                                style: theme.textTheme.titleMedium,
+                              Flexible(
+                                child: Text(
+                                  'TASL Attribution Formula:',
+                                  style: theme.textTheme.titleMedium,
+                                ),
                               ),
                             ],
                           ),

@@ -496,8 +496,11 @@ class _AssessmentActionCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(type.subtitle, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
             children: [
               Chip(
                 label: Text(

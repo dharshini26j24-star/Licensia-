@@ -5,6 +5,7 @@ import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import '../services/locale_service.dart';
 import '../services/profile_service.dart';
+import '../utils/input_validators.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/licensia_card.dart';
 import '../widgets/responsive_layout.dart';
@@ -163,6 +164,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       labelText: 'Profile Picture URL (optional)',
                       prefixIcon: Icon(Icons.image_outlined),
                     ),
+                    validator: InputValidators.validateOptionalUrl,
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
@@ -416,9 +418,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                'Learning Progress',
-                                style: theme.textTheme.titleMedium,
+                              Expanded(
+                                child: Text(
+                                  'Learning Progress',
+                                  style: theme.textTheme.titleMedium,
+                                ),
                               ),
                               Text(
                                 '$progressPercent%',
@@ -645,10 +649,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.bookmarks_outlined, color: colors.primary),
                   const SizedBox(width: 8),

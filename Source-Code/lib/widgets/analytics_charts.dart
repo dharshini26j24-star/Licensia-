@@ -252,9 +252,11 @@ class PrePostComparisonChart extends StatelessWidget {
     final pre = (prePercent ?? 0).clamp(0.0, 100.0);
     final post = (postPercent ?? 0).clamp(0.0, 100.0);
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return Wrap(
+      spacing: 20,
+      runSpacing: 16,
+      alignment: WrapAlignment.spaceEvenly,
+      crossAxisAlignment: WrapCrossAlignment.end,
       children: [
         _VerticalBar(
           label: 'Pre-Test',

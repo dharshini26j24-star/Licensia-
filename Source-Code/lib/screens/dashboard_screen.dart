@@ -165,8 +165,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       orElse: () => DashboardSeedData.creativeCommons.first,
     );
 
-    return SafeArea(
-      child: RefreshIndicator(
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        child: RefreshIndicator(
         onRefresh: _loadProfile,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -241,6 +243,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -249,7 +252,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       children: [
         Icon(icon, color: theme.colorScheme.primary, size: 22),
         const SizedBox(width: 8),
-        Text(title, style: theme.textTheme.titleLarge),
+        Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
       ],
     );
   }
@@ -508,7 +511,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Overall Curriculum Progress', style: theme.textTheme.titleMedium),
+                  Expanded(
+                    child: Text(
+                      'Overall Curriculum Progress',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Text(
                     '$progressPercent%',
                     style: theme.textTheme.titleMedium?.copyWith(color: colors.primary),

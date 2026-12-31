@@ -77,15 +77,23 @@ class _QuizHubScreenState extends State<QuizHubScreen> {
             title: Text(l10n.t('quizzes_title')),
             actions: [
               const LanguageSwitcher(),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: OutlinedButton.icon(
+              if (isWide)
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: OutlinedButton.icon(
+                    onPressed: () =>
+                        Navigator.of(context).pushNamed(AppRoutes.assessments),
+                    icon: const Icon(Icons.assessment_outlined, size: 18),
+                    label: Text(l10n.t('btn_pre_post')),
+                  ),
+                )
+              else
+                IconButton(
+                  tooltip: l10n.t('btn_pre_post'),
                   onPressed: () =>
                       Navigator.of(context).pushNamed(AppRoutes.assessments),
-                  icon: const Icon(Icons.assessment_outlined, size: 18),
-                  label: Text(l10n.t('btn_pre_post')),
+                  icon: const Icon(Icons.assessment_outlined),
                 ),
-              ),
             ],
           ),
           body: SafeArea(
@@ -266,9 +274,13 @@ class _QuizHubScreenState extends State<QuizHubScreen> {
                                           style: theme.textTheme.bodyMedium,
                                         ),
                                         const SizedBox(height: 14),
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                        Wrap(
+                                          spacing: 10,
+                                          runSpacing: 8,
+                                          crossAxisAlignment:
+                                              WrapCrossAlignment.center,
+                                          alignment:
+                                              WrapAlignment.spaceBetween,
                                           children: [
                                             Chip(
                                               label: Text(

@@ -242,11 +242,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              isTamil
-                  ? 'உங்கள் அறிவிப்புகள் (${service.unreadCount})'
-                  : 'Notifications Inbox (${service.unreadCount} unread)',
-              style: theme.textTheme.titleLarge,
+            Expanded(
+              child: Text(
+                isTamil
+                    ? 'உங்கள் அறிவிப்புகள் (${service.unreadCount})'
+                    : 'Notifications Inbox (${service.unreadCount} unread)',
+                style: theme.textTheme.titleLarge,
+              ),
             ),
             TextButton.icon(
               onPressed: service.restoreAll,
@@ -331,11 +333,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         children: [
                           Row(
                             children: [
-                              Text(
-                                n.category.label(isTamil: isTamil).toUpperCase(),
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: n.category.color,
-                                  fontWeight: FontWeight.w800,
+                              Flexible(
+                                child: Text(
+                                  n.category
+                                      .label(isTamil: isTamil)
+                                      .toUpperCase(),
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: n.category.color,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                               ),
                               if (!n.isRead) ...[
@@ -395,9 +401,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             children: [
               Icon(Icons.tune_rounded, color: colors.primary),
               const SizedBox(width: 8),
-              Text(
-                isTamil ? 'அறிவிப்பு அமைப்புகள்' : 'Notification Settings',
-                style: theme.textTheme.titleLarge,
+              Expanded(
+                child: Text(
+                  isTamil ? 'அறிவிப்பு அமைப்புகள்' : 'Notification Settings',
+                  style: theme.textTheme.titleLarge,
+                ),
               ),
             ],
           ),

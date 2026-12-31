@@ -272,11 +272,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                           color: colors.primary,
                                         ),
                                         const SizedBox(width: 8),
-                                        Text(
-                                          isTamil
-                                              ? 'மதிப்பெண் முன்னேற்ற வரைபடம்'
-                                              : 'Quiz Score Trend Chart',
-                                          style: theme.textTheme.titleMedium,
+                                        Expanded(
+                                          child: Text(
+                                            isTamil
+                                                ? 'மதிப்பெண் முன்னேற்ற வரைபடம்'
+                                                : 'Quiz Score Trend Chart',
+                                            style: theme.textTheme.titleMedium,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -307,11 +309,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                           color: colors.primary,
                                         ),
                                         const SizedBox(width: 8),
-                                        Text(
-                                          isTamil
-                                              ? 'முன் & பின் தேர்வு ஒப்பீடு'
-                                              : 'Pre-Test vs Post-Test Growth',
-                                          style: theme.textTheme.titleMedium,
+                                        Expanded(
+                                          child: Text(
+                                            isTamil
+                                                ? 'முன் & பின் தேர்வு ஒப்பீடு'
+                                                : 'Pre-Test vs Post-Test Growth',
+                                            style: theme.textTheme.titleMedium,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -378,11 +382,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       color: colors.primary,
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(
-                                      isTamil
-                                          ? 'தலைப்பு வாரியான செயல்திறன்'
-                                          : 'Topic-Wise Performance Breakdown',
-                                      style: theme.textTheme.titleMedium,
+                                    Expanded(
+                                      child: Text(
+                                        isTamil
+                                            ? 'தலைப்பு வாரியான செயல்திறன்'
+                                            : 'Topic-Wise Performance Breakdown',
+                                        style: theme.textTheme.titleMedium,
+                                      ),
                                     ),
                                   ],
                                 ),

@@ -249,9 +249,11 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                         children: [
                           Icon(Icons.menu_book_rounded, color: colors.primary),
                           const SizedBox(width: 8),
-                          Text(
-                            'Recommended Lessons',
-                            style: theme.textTheme.titleLarge,
+                          Expanded(
+                            child: Text(
+                              'Recommended Lessons',
+                              style: theme.textTheme.titleLarge,
+                            ),
                           ),
                         ],
                       ),
@@ -364,17 +366,14 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
 
                       // Recommended Practice Questions Section
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              Icon(Icons.quiz_outlined, color: colors.primary),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Recommended Practice Questions',
-                                style: theme.textTheme.titleLarge,
-                              ),
-                            ],
+                          Icon(Icons.quiz_outlined, color: colors.primary),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Recommended Practice Questions',
+                              style: theme.textTheme.titleLarge,
+                            ),
                           ),
                         ],
                       ),

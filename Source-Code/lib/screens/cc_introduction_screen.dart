@@ -490,10 +490,12 @@ class _CreativeCommonsIntroScreenState
                           color: section.accent,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          section.exampleTitle,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: section.accent,
+                        Expanded(
+                          child: Text(
+                            section.exampleTitle,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: section.accent,
+                            ),
                           ),
                         ),
                       ],

@@ -222,11 +222,13 @@ class _AccessibilityScreenState extends State<AccessibilityScreen> {
                                   Icon(Icons.record_voice_over_rounded,
                                       color: colors.primary),
                                   const SizedBox(width: 10),
-                                  Text(
-                                    isTamil
-                                        ? 'உரையிலிருந்து பேச்சு (Text-to-Speech)'
-                                        : 'Text-to-Speech (Read Aloud)',
-                                    style: theme.textTheme.titleMedium,
+                                  Expanded(
+                                    child: Text(
+                                      isTamil
+                                          ? 'உரையிலிருந்து பேச்சு (Text-to-Speech)'
+                                          : 'Text-to-Speech (Read Aloud)',
+                                      style: theme.textTheme.titleMedium,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -294,22 +296,19 @@ class _AccessibilityScreenState extends State<AccessibilityScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Row(
-                                    children: [
-                                      Icon(Icons.format_size_rounded,
-                                          color: colors.primary),
-                                      const SizedBox(width: 10),
-                                      Text(
-                                        isTamil
-                                            ? 'எழுத்து அளவு'
-                                            : 'Adjustable Font Size',
-                                        style: theme.textTheme.titleMedium,
-                                      ),
-                                    ],
+                                  Icon(Icons.format_size_rounded,
+                                      color: colors.primary),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      isTamil
+                                          ? 'எழுத்து அளவு'
+                                          : 'Adjustable Font Size',
+                                      style: theme.textTheme.titleMedium,
+                                    ),
                                   ),
+                                  const SizedBox(width: 8),
                                   Chip(
                                     label: Text('$fontPercent%'),
                                     visualDensity: VisualDensity.compact,
@@ -383,11 +382,13 @@ class _AccessibilityScreenState extends State<AccessibilityScreen> {
                                   Icon(Icons.contrast_rounded,
                                       color: colors.primary),
                                   const SizedBox(width: 10),
-                                  Text(
-                                    isTamil
-                                        ? 'வண்ண மாறுபாடு & திரை வாசிப்பான்'
-                                        : 'Contrast & Screen-Reader Support',
-                                    style: theme.textTheme.titleMedium,
+                                  Expanded(
+                                    child: Text(
+                                      isTamil
+                                          ? 'வண்ண மாறுபாடு & திரை வாசிப்பான்'
+                                          : 'Contrast & Screen-Reader Support',
+                                      style: theme.textTheme.titleMedium,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -442,11 +443,13 @@ class _AccessibilityScreenState extends State<AccessibilityScreen> {
                                   Icon(Icons.assistant_navigation,
                                       color: colors.primary),
                                   const SizedBox(width: 10),
-                                  Text(
-                                    isTamil
-                                        ? 'குரல் நட்பு வழிசெலுத்தல்'
-                                        : 'Voice-Friendly Navigation',
-                                    style: theme.textTheme.titleMedium,
+                                  Expanded(
+                                    child: Text(
+                                      isTamil
+                                          ? 'குரல் நட்பு வழிசெலுத்தல்'
+                                          : 'Voice-Friendly Navigation',
+                                      style: theme.textTheme.titleMedium,
+                                    ),
                                   ),
                                 ],
                               ),
