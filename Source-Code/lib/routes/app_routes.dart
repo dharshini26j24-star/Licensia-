@@ -8,6 +8,7 @@ import '../screens/cc_licenses_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/guide_screen.dart';
 import '../screens/history_screen.dart';
+import '../screens/knowledge_search_screen.dart';
 import '../screens/learning_modules_screen.dart';
 import '../screens/license_comparison_screen.dart';
 import '../screens/profile_screen.dart';
@@ -35,6 +36,7 @@ class AppRoutes {
   static const String quiz = '/quiz';
   static const String assessments = '/assessments';
   static const String recommendations = '/recommendations';
+  static const String knowledgeSearch = '/knowledge-search';
   static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -108,6 +110,11 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const RecommendationsScreen(),
+        );
+      case knowledgeSearch:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const KnowledgeSearchScreen(),
         );
       case profile:
         return MaterialPageRoute<void>(

@@ -323,6 +323,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildQuickNavigation(ColorScheme colors) {
     final actions = [
       _QuickAction(
+        label: 'Knowledge Assistant',
+        icon: Icons.manage_search_rounded,
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.knowledgeSearch),
+      ),
+      _QuickAction(
         label: 'Smart Recommendations',
         icon: Icons.auto_awesome_outlined,
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.recommendations),

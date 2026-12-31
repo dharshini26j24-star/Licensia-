@@ -315,6 +315,16 @@ class _CreativeCommonsIntroScreenState
                                 icon: const Icon(Icons.school_outlined),
                                 label: const Text('Learning Modules'),
                               ),
+                              OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context)
+                                    .pushNamed(AppRoutes.knowledgeSearch),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: const BorderSide(color: Colors.white70),
+                                ),
+                                icon: const Icon(Icons.manage_search_rounded),
+                                label: const Text('Knowledge Search'),
+                              ),
                             ],
                           ),
                         ],
