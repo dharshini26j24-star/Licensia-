@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/user_profile.dart';
+import '../routes/app_routes.dart';
 import '../services/profile_service.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/licensia_card.dart';
@@ -278,6 +279,17 @@ class _CreativeCommonsIntroScreenState
                             'Tap any topic below to see plain-language explanations, '
                             'visual illustrations, and real-world examples.',
                             style: TextStyle(color: Colors.white, height: 1.4),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: () => Navigator.of(context)
+                                .pushNamed(AppRoutes.ccLicenses),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: colors.primary,
+                            ),
+                            icon: const Icon(Icons.layers_outlined),
+                            label: const Text('Explore All 6 CC Licenses'),
                           ),
                         ],
                       ),
