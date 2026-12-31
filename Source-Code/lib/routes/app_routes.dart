@@ -9,6 +9,7 @@ import '../screens/guide_screen.dart';
 import '../screens/history_screen.dart';
 import '../screens/license_comparison_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/real_life_examples_screen.dart';
 import '../screens/welcome_screen.dart';
 
 /// Centralized named route definitions and generator for LICENSIA.
@@ -25,6 +26,7 @@ class AppRoutes {
   static const String ccIntro = '/cc-intro';
   static const String ccLicenses = '/cc-licenses';
   static const String licenseComparison = '/license-comparison';
+  static const String realLifeExamples = '/real-life-examples';
   static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -73,6 +75,11 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const LicenseComparisonScreen(),
+        );
+      case realLifeExamples:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const RealLifeExamplesScreen(),
         );
       case profile:
         return MaterialPageRoute<void>(

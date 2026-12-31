@@ -328,6 +328,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         onTap: _openGuide,
       ),
       _QuickAction(
+        label: 'Real-Life Examples',
+        icon: Icons.cases_outlined,
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.realLifeExamples),
+      ),
+      _QuickAction(
+        label: 'Compare Licenses',
+        icon: Icons.table_chart_outlined,
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.licenseComparison),
+      ),
+      _QuickAction(
         label: 'Calculator',
         icon: Icons.calculate_outlined,
         onTap: widget.onCalculate,

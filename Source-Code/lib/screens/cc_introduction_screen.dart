@@ -281,15 +281,31 @@ class _CreativeCommonsIntroScreenState
                             style: TextStyle(color: Colors.white, height: 1.4),
                           ),
                           const SizedBox(height: 16),
-                          FilledButton.icon(
-                            onPressed: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.ccLicenses),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: colors.primary,
-                            ),
-                            icon: const Icon(Icons.layers_outlined),
-                            label: const Text('Explore All 6 CC Licenses'),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              FilledButton.icon(
+                                onPressed: () => Navigator.of(context)
+                                    .pushNamed(AppRoutes.ccLicenses),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: colors.primary,
+                                ),
+                                icon: const Icon(Icons.layers_outlined),
+                                label: const Text('Explore All 6 CC Licenses'),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context)
+                                    .pushNamed(AppRoutes.realLifeExamples),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: const BorderSide(color: Colors.white70),
+                                ),
+                                icon: const Icon(Icons.cases_outlined),
+                                label: const Text('Real-Life Examples'),
+                              ),
+                            ],
                           ),
                         ],
                       ),
