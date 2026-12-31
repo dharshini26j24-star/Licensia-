@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz_models.dart';
 import '../models/user_profile.dart';
+import '../routes/app_routes.dart';
 import '../services/profile_service.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/licensia_card.dart';
@@ -65,7 +66,20 @@ class _QuizHubScreenState extends State<QuizHubScreen> {
     final passedCount = profile.quizHistory.where((q) => q.passed).length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Interactive Quizzes')),
+      appBar: AppBar(
+        title: const Text('Interactive Quizzes'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: OutlinedButton.icon(
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.assessments),
+              icon: const Icon(Icons.assessment_outlined, size: 18),
+              label: const Text('Pre / Post Test'),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(

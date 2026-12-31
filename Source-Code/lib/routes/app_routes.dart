@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../screens/assessment_screen.dart';
 import '../screens/auth_screen.dart';
 import '../screens/calculator_screen.dart';
 import '../screens/cc_introduction_screen.dart';
@@ -31,6 +32,7 @@ class AppRoutes {
   static const String realLifeExamples = '/real-life-examples';
   static const String learningModules = '/learning-modules';
   static const String quiz = '/quiz';
+  static const String assessments = '/assessments';
   static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -94,6 +96,11 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const QuizHubScreen(),
+        );
+      case assessments:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const AssessmentHubScreen(),
         );
       case profile:
         return MaterialPageRoute<void>(
