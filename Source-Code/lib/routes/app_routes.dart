@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../screens/accessibility_screen.dart';
+import '../screens/admin_dashboard_screen.dart';
 import '../screens/assessment_screen.dart';
 import '../screens/auth_screen.dart';
 import '../screens/bookmarks_notes_screen.dart';
@@ -45,6 +46,7 @@ class AppRoutes {
   static const String offlineLearning = '/offline-learning';
   static const String bookmarksNotes = '/bookmarks-notes';
   static const String notifications = '/notifications';
+  static const String admin = '/admin';
   static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -143,6 +145,11 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const NotificationsScreen(),
+        );
+      case admin:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const AdminDashboardScreen(),
         );
       case profile:
         return MaterialPageRoute<void>(

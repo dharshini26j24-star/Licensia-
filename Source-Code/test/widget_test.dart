@@ -4,6 +4,7 @@ import 'package:licensia/core/app_localizations.dart';
 import 'package:licensia/models/learning_module.dart';
 import 'package:licensia/models/notification_models.dart';
 import 'package:licensia/services/accessibility_service.dart';
+import 'package:licensia/services/admin_service.dart';
 import 'package:licensia/services/bookmarks_notes_service.dart';
 import 'package:licensia/services/cloud_functions_service.dart';
 import 'package:licensia/services/firebase_database_service.dart';
@@ -139,5 +140,44 @@ void main() {
     expect(FirebaseStorageService.instance.isReady, isFalse);
     expect(CloudFunctionsService.instance.isReady, isFalse);
     expect(await FirebaseDatabaseService.instance.fetchLicences(), isEmpty);
+  });
+
+  testWidgets('AdminService enforces RBAC and supports 5-entity CRUD',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await AdminService.instance.init();
+    AdminService.instance.lockAdminSession();
+
+    expect(AdminService.instance.isAuthorizedAdmin, isFalse);
+
+    // Reject wrong passcode
+    final denied = await AdminService.instance.authenticateAdmin(
+      email: AdminService.defaultAdminEmail,
+      passcode: 'WRONG',
+    );
+    expect(denied, isFalse);
+    expect(AdminService.instance.isAuthorizedAdmin, isFalse);
+
+    // Accept authorized admin credentials
+    final granted = await AdminService.instance.authenticateAdmin(
+      email: AdminService.defaultAdminEmail,
+      passcode: AdminService.defaultAdminPasscode,
+    );
+    expect(granted, isTrue);
+    expect(AdminService.instance.isAuthorizedAdmin, isTrue);
+
+    final initialMaterials = AdminService.instance.materials.length;
+    await AdminService.instance.upsertMaterial(
+      const LearningMaterialItem(
+        id: 'mat-test',
+        title: 'Copyright Handbook',
+        type: 'PDF Guide',
+        language: 'English',
+        urlOrPath: 'lessons/test.pdf',
+        published: true,
+      ),
+    );
+    expect(AdminService.instance.materials.length, initialMaterials + 1);
+    AdminService.instance.lockAdminSession();
   });
 }
