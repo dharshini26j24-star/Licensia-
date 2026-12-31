@@ -5,6 +5,9 @@ import 'package:licensia/models/learning_module.dart';
 import 'package:licensia/models/notification_models.dart';
 import 'package:licensia/services/accessibility_service.dart';
 import 'package:licensia/services/bookmarks_notes_service.dart';
+import 'package:licensia/services/cloud_functions_service.dart';
+import 'package:licensia/services/firebase_database_service.dart';
+import 'package:licensia/services/firebase_storage_service.dart';
 import 'package:licensia/services/locale_service.dart';
 import 'package:licensia/services/notification_service.dart';
 import 'package:licensia/services/offline_sync_service.dart';
@@ -116,5 +119,25 @@ void main() {
           .any((n) => n.category == NotificationCategory.dailyTip),
       isFalse,
     );
+  });
+
+  testWidgets('Firebase integration exposes all 7 collections safely offline',
+      (tester) async {
+    expect(
+      FirestoreCollections.all,
+      containsAll([
+        'users',
+        'lessons',
+        'licences',
+        'quizzes',
+        'results',
+        'bookmarks',
+        'learning_progress',
+      ]),
+    );
+    expect(FirebaseDatabaseService.instance.isReady, isFalse);
+    expect(FirebaseStorageService.instance.isReady, isFalse);
+    expect(CloudFunctionsService.instance.isReady, isFalse);
+    expect(await FirebaseDatabaseService.instance.fetchLicences(), isEmpty);
   });
 }

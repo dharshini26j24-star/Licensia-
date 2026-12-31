@@ -11,6 +11,7 @@ import '../models/learning_module.dart';
 import 'assessment_service.dart';
 import 'auth_service.dart';
 import 'bookmarks_notes_service.dart';
+import 'firebase_database_service.dart';
 import 'learning_progress_service.dart';
 import 'profile_service.dart';
 import 'storage_service.dart';
@@ -256,6 +257,34 @@ class OfflineSyncService extends ChangeNotifier {
           .collection('licensia_sync')
           .doc('progress')
           .set(payload, SetOptions(merge: true));
+
+      // Mirror into canonical top-level Firestore collections
+      final db = FirebaseDatabaseService.instance;
+      await db.upsertUser(uid, profile);
+      await db.saveLearningProgress(
+        uid: uid,
+        completedLessonIds: LearningProgressService.instance.completedLessonIds,
+        favoriteLessonIds: BookmarksNotesService.instance.favoriteLessonIds,
+        notes: BookmarksNotesService.instance.notes,
+      );
+      for (final bookmark in profile.bookmarks) {
+        await db.saveBookmark(uid: uid, item: bookmark);
+      }
+      for (final quiz in profile.quizHistory) {
+        await db.saveQuizResult(uid: uid, entry: quiz);
+      }
+      if (AssessmentService.instance.preTestResult != null) {
+        await db.saveAssessmentResult(
+          uid: uid,
+          result: AssessmentService.instance.preTestResult!,
+        );
+      }
+      if (AssessmentService.instance.postTestResult != null) {
+        await db.saveAssessmentResult(
+          uid: uid,
+          result: AssessmentService.instance.postTestResult!,
+        );
+      }
 
       await BookmarksNotesService.instance.syncAcrossDevices();
 

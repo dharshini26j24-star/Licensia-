@@ -1,0 +1,51 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // User-owned avatars (max 5 MB, image only)
+    match /users/{userId}/avatar.jpg {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId)
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isOwner(userId);
+    }
+
+    // User-owned exported notes & backups (max 2 MB, JSON only)
+    match /users/{userId}/exports/{fileName} {
+      allow read, delete: if isOwner(userId);
+      allow write: if isOwner(userId)
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType == 'application/json';
+    }
+
+    // Curated lesson illustrations & licence resources
+    match /lessons/{lessonId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /licences/{licenceId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
