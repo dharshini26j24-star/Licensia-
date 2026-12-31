@@ -1,0 +1,48 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../screens/calculator_screen.dart';
+import '../screens/dashboard_screen.dart';
+import '../screens/guide_screen.dart';
+import '../screens/history_screen.dart';
+
+/// Centralized named route definitions and generator for LICENSIA.
+class AppRoutes {
+  const AppRoutes._();
+
+  static const String home = '/';
+  static const String dashboard = '/dashboard';
+  static const String calculator = '/calculator';
+  static const String history = '/history';
+  static const String guide = '/guide';
+
+  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case dashboard:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => DashboardScreen(onCalculate: () {}),
+        );
+      case calculator:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const CalculatorScreen(),
+        );
+      case history:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const HistoryScreen(),
+        );
+      case guide:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const GuideScreen(),
+        );
+      case home:
+      default:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => DashboardScreen(onCalculate: () {}),
+        );
+    }
+  }
+}

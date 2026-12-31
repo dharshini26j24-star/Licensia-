@@ -1,50 +1,89 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/app_config.dart';
+import 'models/navigation_item.dart';
+import 'providers/app_state.dart';
+import 'routes/app_routes.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/responsive_shell.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+/// Preserved alias for backward compatibility with existing tests/references.
+typedef RainWaterApp = LicensiaApp;
+
+class LicensiaApp extends StatefulWidget {
+  const LicensiaApp({super.key});
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<LicensiaApp> createState() => _LicensiaAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
-  int _selectedIndex = 0;
+class _LicensiaAppState extends State<LicensiaApp> {
+  final AppState _appState = AppState();
+
+  static const List<NavigationItem> _navItems = [
+    NavigationItem(
+      label: 'Home',
+      route: AppRoutes.dashboard,
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home,
+    ),
+    NavigationItem(
+      label: 'Calculate',
+      route: AppRoutes.calculator,
+      icon: Icons.calculate_outlined,
+      selectedIcon: Icons.calculate,
+    ),
+    NavigationItem(
+      label: 'History',
+      route: AppRoutes.history,
+      icon: Icons.history_outlined,
+      selectedIcon: Icons.history,
+    ),
+    NavigationItem(
+      label: 'Guide',
+      route: AppRoutes.guide,
+      icon: Icons.menu_book_outlined,
+      selectedIcon: Icons.menu_book,
+    ),
+  ];
+
+  @override
+  void dispose() {
+    _appState.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
+    return ListenableBuilder(
+      listenable: _appState,
+      builder: (context, _) {
+        final destinations = <Widget>[
+          DashboardScreen(onCalculate: () => _appState.setSelectedIndex(1)),
+          const CalculatorScreen(),
+          const HistoryScreen(),
+          const GuideScreen(),
+        ];
 
-    return MaterialApp(
-      title: 'RainWater Calculator',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
-      ),
+        return MaterialApp(
+          title: AppConfig.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: _appState.themeMode,
+          onGenerateRoute: AppRoutes.onGenerateRoute,
+          home: ResponsiveShell(
+            selectedIndex: _appState.selectedIndex,
+            onDestinationSelected: _appState.setSelectedIndex,
+            items: _navItems,
+            destinations: destinations,
+          ),
+        );
+      },
     );
   }
 }
