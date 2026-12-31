@@ -10,6 +10,7 @@ import '../core/app_localizations.dart';
 import '../models/learning_module.dart';
 import 'assessment_service.dart';
 import 'auth_service.dart';
+import 'bookmarks_notes_service.dart';
 import 'learning_progress_service.dart';
 import 'profile_service.dart';
 import 'storage_service.dart';
@@ -255,6 +256,8 @@ class OfflineSyncService extends ChangeNotifier {
           .collection('licensia_sync')
           .doc('progress')
           .set(payload, SetOptions(merge: true));
+
+      await BookmarksNotesService.instance.syncAcrossDevices();
 
       _pendingSyncCount = 0;
       _lastSyncedAt = DateTime.now();

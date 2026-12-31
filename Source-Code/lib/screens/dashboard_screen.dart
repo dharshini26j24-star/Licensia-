@@ -332,6 +332,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final actions = [
       _QuickAction(
         label: LocaleService.instance.isTamil
+            ? 'புக்மார்க் & குறிப்புகள்'
+            : 'Bookmarks & Notes',
+        icon: Icons.bookmarks_outlined,
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.bookmarksNotes),
+      ),
+      _QuickAction(
+        label: LocaleService.instance.isTamil
             ? 'ஆஃப்லைன் கற்றல்'
             : 'Offline & Sync',
         icon: Icons.download_for_offline_outlined,

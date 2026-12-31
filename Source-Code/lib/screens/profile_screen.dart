@@ -632,10 +632,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(Icons.bookmarks_outlined, color: colors.primary),
-              const SizedBox(width: 8),
-              Text('Bookmarks', style: theme.textTheme.titleMedium),
+              Row(
+                children: [
+                  Icon(Icons.bookmarks_outlined, color: colors.primary),
+                  const SizedBox(width: 8),
+                  Text('Bookmarks', style: theme.textTheme.titleMedium),
+                ],
+              ),
+              TextButton.icon(
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.bookmarksNotes),
+                icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
+                label: const Text('Notes & Favorites'),
+              ),
             ],
           ),
           const SizedBox(height: 12),

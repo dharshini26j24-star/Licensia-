@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/learning_module.dart';
 import '../models/user_profile.dart';
 import '../routes/app_routes.dart';
+import '../services/bookmarks_notes_service.dart';
 import '../services/learning_progress_service.dart';
 import '../services/locale_service.dart';
 import '../services/profile_service.dart';
@@ -566,14 +567,28 @@ class _ModuleLessonScreenState extends State<ModuleLessonScreen> {
     final isBookmarked = _bookmarkedIds.contains(_lesson.id);
 
     return ListenableBuilder(
-      listenable: LocaleService.instance,
+      listenable: Listenable.merge([
+        LocaleService.instance,
+        BookmarksNotesService.instance,
+      ]),
       builder: (context, _) {
         final loc = LocaleService.instance.l10n;
+        final isFavorite =
+            BookmarksNotesService.instance.isLessonFavorite(_lesson.id);
         return Scaffold(
           appBar: AppBar(
             title: Text(loc.moduleTitle(widget.module)),
             actions: [
               const LanguageSwitcher(),
+              IconButton(
+                tooltip: isFavorite ? 'Remove favorite' : 'Favorite lesson',
+                onPressed: () => BookmarksNotesService.instance
+                    .toggleFavoriteLesson(_lesson.id),
+                icon: Icon(
+                  isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+                  color: isFavorite ? const Color(0xFFD97706) : null,
+                ),
+              ),
               IconButton(
                 tooltip: loc.t('profile_bookmarks'),
                 onPressed: _bookmarkLesson,

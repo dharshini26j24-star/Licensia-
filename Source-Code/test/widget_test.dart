@@ -3,6 +3,7 @@ import 'package:licensia/app.dart';
 import 'package:licensia/core/app_localizations.dart';
 import 'package:licensia/models/learning_module.dart';
 import 'package:licensia/services/accessibility_service.dart';
+import 'package:licensia/services/bookmarks_notes_service.dart';
 import 'package:licensia/services/locale_service.dart';
 import 'package:licensia/services/offline_sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,5 +77,21 @@ void main() {
     await OfflineSyncService.instance.downloadModule(firstModule);
     expect(OfflineSyncService.instance.isModuleDownloaded(firstModule.id), isTrue);
     expect(OfflineSyncService.instance.cachedSizeKb, greaterThan(0));
+  });
+
+  testWidgets('BookmarksNotesService saves favorite lessons and personal notes',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await BookmarksNotesService.instance.loadAll();
+
+    await BookmarksNotesService.instance.toggleFavoriteLesson('beg-1-1');
+    expect(BookmarksNotesService.instance.isLessonFavorite('beg-1-1'), isTrue);
+
+    final note = await BookmarksNotesService.instance.addNote(
+      title: 'TASL Reminder',
+      body: 'Always cite Title, Author, Source, and License.',
+      tag: 'TASL Attribution',
+    );
+    expect(BookmarksNotesService.instance.notes.any((n) => n.id == note.id), isTrue);
   });
 }
