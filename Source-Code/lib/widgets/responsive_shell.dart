@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/app_config.dart';
 import '../models/navigation_item.dart';
 import '../routes/app_routes.dart';
+import '../services/notification_service.dart';
 import 'language_switcher.dart';
 import 'responsive_layout.dart';
 
@@ -22,6 +23,42 @@ class ResponsiveShell extends StatelessWidget {
   final List<NavigationItem> items;
   final List<Widget> destinations;
 
+  List<Widget> _buildAppBarActions(BuildContext context) {
+    return [
+      ListenableBuilder(
+        listenable: NotificationService.instance,
+        builder: (context, _) {
+          final unread = NotificationService.instance.unreadCount;
+          return Semantics(
+            button: true,
+            label: 'Notifications, $unread unread',
+            child: IconButton(
+              tooltip: 'Notifications',
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.notifications),
+              icon: Badge(
+                isLabelVisible: unread > 0,
+                label: Text('$unread'),
+                child: const Icon(Icons.notifications_outlined),
+              ),
+            ),
+          );
+        },
+      ),
+      Semantics(
+        button: true,
+        label: 'Voice and Accessibility settings',
+        child: IconButton(
+          tooltip: 'Voice & Accessibility',
+          onPressed: () =>
+              Navigator.of(context).pushNamed(AppRoutes.accessibility),
+          icon: const Icon(Icons.accessibility_new_rounded),
+        ),
+      ),
+      const LanguageSwitcher(),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDesktop = ResponsiveLayout.isDesktop(context);
@@ -32,25 +69,16 @@ class ResponsiveShell extends StatelessWidget {
         appBar: AppBar(
           title: Row(
             children: [
-              Icon(Icons.verified_user_rounded, color: Theme.of(context).colorScheme.primary),
+              Icon(
+                Icons.verified_user_rounded,
+                color: Theme.of(context).colorScheme.primary,
+              ),
               const SizedBox(width: 10),
               const Text(AppConfig.appName),
             ],
           ),
           centerTitle: false,
-          actions: [
-            Semantics(
-              button: true,
-              label: 'Voice and Accessibility settings',
-              child: IconButton(
-                tooltip: 'Voice & Accessibility',
-                onPressed: () =>
-                    Navigator.of(context).pushNamed(AppRoutes.accessibility),
-                icon: const Icon(Icons.accessibility_new_rounded),
-              ),
-            ),
-            const LanguageSwitcher(),
-          ],
+          actions: _buildAppBarActions(context),
         ),
         body: Row(
           children: [
@@ -58,7 +86,9 @@ class ResponsiveShell extends StatelessWidget {
               extended: isDesktop,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
-              labelType: isDesktop ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+              labelType: isDesktop
+                  ? NavigationRailLabelType.none
+                  : NavigationRailLabelType.all,
               destinations: items
                   .map(
                     (item) => NavigationRailDestination(
@@ -82,19 +112,7 @@ class ResponsiveShell extends StatelessWidget {
       appBar: AppBar(
         title: const Text(AppConfig.appName),
         centerTitle: false,
-        actions: [
-          Semantics(
-            button: true,
-            label: 'Voice and Accessibility settings',
-            child: IconButton(
-              tooltip: 'Voice & Accessibility',
-              onPressed: () =>
-                  Navigator.of(context).pushNamed(AppRoutes.accessibility),
-              icon: const Icon(Icons.accessibility_new_rounded),
-            ),
-          ),
-          const LanguageSwitcher(),
-        ],
+        actions: _buildAppBarActions(context),
       ),
       body: IndexedStack(index: selectedIndex, children: destinations),
       bottomNavigationBar: NavigationBar(

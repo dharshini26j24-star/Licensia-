@@ -531,6 +531,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 icon: const Icon(Icons.manage_accounts_outlined),
                                 label: const Text('Manage Profile Details'),
                               ),
+                              OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context)
+                                    .pushNamed(AppRoutes.notifications),
+                                icon: const Icon(Icons.notifications_outlined),
+                                label: const Text('Notification Settings'),
+                              ),
                               TextButton.icon(
                                 onPressed: _signOut,
                                 icon: Icon(Icons.logout_rounded, color: colors.error),

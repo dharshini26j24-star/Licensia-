@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:licensia/app.dart';
 import 'package:licensia/core/app_localizations.dart';
 import 'package:licensia/models/learning_module.dart';
+import 'package:licensia/models/notification_models.dart';
 import 'package:licensia/services/accessibility_service.dart';
 import 'package:licensia/services/bookmarks_notes_service.dart';
 import 'package:licensia/services/locale_service.dart';
+import 'package:licensia/services/notification_service.dart';
 import 'package:licensia/services/offline_sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -93,5 +95,26 @@ void main() {
       tag: 'TASL Attribution',
     );
     expect(BookmarksNotesService.instance.notes.any((n) => n.id == note.id), isTrue);
+  });
+
+  testWidgets('NotificationService generates reminders and honors user settings',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await NotificationService.instance.init();
+
+    expect(NotificationService.instance.notifications.length, 4);
+    expect(NotificationService.instance.unreadCount, 4);
+
+    await NotificationService.instance.markAllRead();
+    expect(NotificationService.instance.unreadCount, 0);
+
+    await NotificationService.instance.updateSettings(
+      NotificationSettings.defaults.copyWith(dailyTipsEnabled: false),
+    );
+    expect(
+      NotificationService.instance.notifications
+          .any((n) => n.category == NotificationCategory.dailyTip),
+      isFalse,
+    );
   });
 }

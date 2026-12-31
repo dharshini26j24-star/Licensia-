@@ -13,6 +13,7 @@ import '../screens/history_screen.dart';
 import '../screens/knowledge_search_screen.dart';
 import '../screens/learning_modules_screen.dart';
 import '../screens/license_comparison_screen.dart';
+import '../screens/notifications_screen.dart';
 import '../screens/offline_learning_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/quiz_screen.dart';
@@ -43,6 +44,7 @@ class AppRoutes {
   static const String accessibility = '/accessibility';
   static const String offlineLearning = '/offline-learning';
   static const String bookmarksNotes = '/bookmarks-notes';
+  static const String notifications = '/notifications';
   static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -136,6 +138,11 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const BookmarksNotesScreen(),
+        );
+      case notifications:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const NotificationsScreen(),
         );
       case profile:
         return MaterialPageRoute<void>(
