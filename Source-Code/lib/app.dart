@@ -70,7 +70,12 @@ class _LicensiaAppState extends State<LicensiaApp> {
       listenable: _appState,
       builder: (context, _) {
         final destinations = <Widget>[
-          DashboardScreen(onCalculate: () => _appState.setSelectedIndex(1)),
+          DashboardScreen(
+            onCalculate: () => _appState.setSelectedIndex(1),
+            onOpenHistory: () => _appState.setSelectedIndex(2),
+            onOpenGuide: () => _appState.setSelectedIndex(3),
+            onOpenProfile: () => _appState.setSelectedIndex(4),
+          ),
           const CalculatorScreen(),
           const HistoryScreen(),
           const GuideScreen(),
