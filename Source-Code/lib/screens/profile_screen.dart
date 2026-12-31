@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/user_profile.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../services/locale_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/licensia_card.dart';
@@ -217,10 +218,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
         avatarIndex: selectedAvatar,
         preferredLanguage: selectedLanguage,
       );
+      await LocaleService.instance
+          .setLanguageByName(selectedLanguage, syncProfile: false);
       if (mounted) {
         setState(() => _profile = updated);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profile settings updated')),
+          SnackBar(
+            content: Text(
+              LocaleService.instance.l10n.t('profile_updated_notice'),
+            ),
+          ),
         );
       }
     }
@@ -248,8 +255,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final updated = await ProfileService.instance.updateSettings(
       preferredLanguage: value,
     );
+    await LocaleService.instance.setLanguageByName(value, syncProfile: false);
     if (!mounted) return;
     setState(() => _profile = updated);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(LocaleService.instance.l10n.languageSwitchedNotice()),
+      ),
+    );
   }
 
   Future<void> _signOut() async {

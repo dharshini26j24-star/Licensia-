@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/dashboard_data.dart';
 import '../models/user_profile.dart';
 import '../routes/app_routes.dart';
+import '../services/locale_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/licensia_card.dart';
@@ -92,7 +93,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (!mounted) return;
     setState(() => _profile = updated);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Bookmarked "${topic.title}"')),
+      SnackBar(
+        content: Text(
+          LocaleService.instance.l10n.bookmarkSavedNotice(topic.title),
+        ),
+      ),
     );
   }
 
@@ -151,6 +156,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final colors = theme.colorScheme;
     final isWide = !ResponsiveLayout.isMobile(context);
 
+    final l10n = LocaleService.instance.l10n;
     final profile = _profile ?? ProfileService.instance.currentProfile;
     final progressPercent = (profile.learningProgress * 100).round();
     final currentTip = DashboardSeedData.dailyTips[_tipIndex];
@@ -180,7 +186,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 20),
 
                     // Quick Navigation
-                    _buildSectionTitle(theme, 'Quick Navigation', Icons.bolt_rounded),
+                    _buildSectionTitle(theme, l10n.t('sec_quick_nav'), Icons.bolt_rounded),
                     const SizedBox(height: 10),
                     _buildQuickNavigation(colors),
                     const SizedBox(height: 24),
@@ -188,7 +194,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     // Quizzes & Progress Tracking
                     _buildSectionTitle(
                       theme,
-                      'Quiz & Progress Tracking',
+                      l10n.t('sec_quiz_progress'),
                       Icons.insights_rounded,
                     ),
                     const SizedBox(height: 10),
@@ -202,7 +208,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     // Learning Categories
                     _buildSectionTitle(
                       theme,
-                      'Learning Categories',
+                      l10n.t('sec_categories'),
                       Icons.category_outlined,
                     ),
                     const SizedBox(height: 10),
@@ -212,7 +218,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     // Creative Commons Explorer
                     _buildSectionTitle(
                       theme,
-                      'Creative Commons Licenses',
+                      l10n.t('sec_cc_licenses'),
                       Icons.public_rounded,
                     ),
                     const SizedBox(height: 10),
@@ -222,7 +228,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     // Popular Topics
                     _buildSectionTitle(
                       theme,
-                      'Popular Topics',
+                      l10n.t('sec_popular_topics'),
                       Icons.trending_up_rounded,
                     ),
                     const SizedBox(height: 10),
@@ -253,6 +259,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ColorScheme colors,
     UserProfile profile,
   ) {
+    final l10n = LocaleService.instance.l10n;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -267,7 +274,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'WELCOME BACK, ${profile.name.toUpperCase()}',
+            '${l10n.t('dash_welcome_back')}, ${profile.name.toUpperCase()}',
             style: const TextStyle(
               color: Colors.white70,
               fontWeight: FontWeight.w700,
@@ -276,9 +283,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'LICENSIA Legal Awareness & Compliance Hub',
-            style: TextStyle(
+          Text(
+            l10n.t('dash_hero_title'),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 24,
               fontWeight: FontWeight.w800,
@@ -286,9 +293,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Explore Creative Commons licenses, track your quiz progress, and stay updated with daily legal tips.',
-            style: TextStyle(color: Colors.white, fontSize: 14, height: 1.4),
+          Text(
+            l10n.t('dash_hero_sub'),
+            style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4),
           ),
           const SizedBox(height: 18),
           Wrap(
@@ -302,7 +309,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   foregroundColor: colors.primary,
                 ),
                 icon: const Icon(Icons.explore_outlined),
-                label: const Text('Explore Guides'),
+                label: Text(l10n.t('btn_explore_guides')),
               ),
               OutlinedButton.icon(
                 onPressed: widget.onCalculate,
@@ -311,7 +318,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   side: const BorderSide(color: Colors.white70),
                 ),
                 icon: const Icon(Icons.calculate_outlined),
-                label: const Text('License Calculator'),
+                label: Text(l10n.t('btn_license_calculator')),
               ),
             ],
           ),
@@ -321,59 +328,60 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildQuickNavigation(ColorScheme colors) {
+    final l10n = LocaleService.instance.l10n;
     final actions = [
       _QuickAction(
-        label: 'Knowledge Assistant',
+        label: l10n.t('qa_knowledge'),
         icon: Icons.manage_search_rounded,
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.knowledgeSearch),
       ),
       _QuickAction(
-        label: 'Smart Recommendations',
+        label: l10n.t('qa_recommendations'),
         icon: Icons.auto_awesome_outlined,
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.recommendations),
       ),
       _QuickAction(
-        label: 'Pre & Post Test',
+        label: l10n.t('qa_assessments'),
         icon: Icons.assessment_outlined,
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.assessments),
       ),
       _QuickAction(
-        label: 'Interactive Quizzes',
+        label: l10n.t('qa_quizzes'),
         icon: Icons.quiz_outlined,
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.quiz),
       ),
       _QuickAction(
-        label: 'Learning Modules',
+        label: l10n.t('qa_modules'),
         icon: Icons.school_outlined,
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.learningModules),
       ),
       _QuickAction(
-        label: 'Learning Guides',
+        label: l10n.t('qa_guides'),
         icon: Icons.menu_book_outlined,
         onTap: _openGuide,
       ),
       _QuickAction(
-        label: 'Real-Life Examples',
+        label: l10n.t('qa_examples'),
         icon: Icons.cases_outlined,
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.realLifeExamples),
       ),
       _QuickAction(
-        label: 'Compare Licenses',
+        label: l10n.t('qa_compare'),
         icon: Icons.table_chart_outlined,
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.licenseComparison),
       ),
       _QuickAction(
-        label: 'Calculator',
+        label: l10n.t('qa_calculator'),
         icon: Icons.calculate_outlined,
         onTap: widget.onCalculate,
       ),
       _QuickAction(
-        label: 'Quiz History',
+        label: l10n.t('qa_history'),
         icon: Icons.history_edu_outlined,
         onTap: _openHistory,
       ),
       _QuickAction(
-        label: 'My Profile',
+        label: l10n.t('qa_profile'),
         icon: Icons.person_outline_rounded,
         onTap: _openProfile,
       ),

@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_config.dart';
 import '../routes/app_routes.dart';
+import '../services/locale_service.dart';
 import '../widgets/animated_fade_slide.dart';
+import '../widgets/language_switcher.dart';
 import '../widgets/licensia_card.dart';
 import '../widgets/responsive_layout.dart';
 
@@ -58,100 +60,105 @@ class WelcomeScreen extends StatelessWidget {
     final colors = theme.colorScheme;
     final isWide = !ResponsiveLayout.isMobile(context);
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: isWide ? 48 : 20,
-              vertical: 32,
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1000),
-              child: AnimatedFadeSlide(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Hero Header
-                    Row(
+    return ListenableBuilder(
+      listenable: LocaleService.instance,
+      builder: (context, _) {
+        final l10n = LocaleService.instance.l10n;
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text(AppConfig.appName),
+            actions: const [LanguageSwitcher()],
+          ),
+          body: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isWide ? 48 : 20,
+                  vertical: 32,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: AnimatedFadeSlide(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: colors.primary,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: const Icon(
-                            Icons.verified_user_rounded,
-                            color: Colors.white,
-                            size: 32,
-                          ),
+                        // Hero Header
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: colors.primary,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: const Icon(
+                                Icons.verified_user_rounded,
+                                color: Colors.white,
+                                size: 32,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppConfig.appName,
+                                    style: theme.textTheme.headlineMedium?.copyWith(
+                                      color: colors.primary,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.t('app_tagline'),
+                                    style: theme.textTheme.bodyMedium,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 16),
-                        Expanded(
+                        const SizedBox(height: 28),
+
+                        // Purpose Banner
+                        LicensiaCard(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                AppConfig.appName,
-                                style: theme.textTheme.headlineMedium?.copyWith(
-                                  color: colors.primary,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                                l10n.t('welcome_headline'),
+                                style: theme.textTheme.titleLarge,
                               ),
+                              const SizedBox(height: 10),
                               Text(
-                                AppConfig.appTagline,
-                                style: theme.textTheme.bodyMedium,
+                                l10n.t('welcome_body'),
+                                style: theme.textTheme.bodyLarge,
+                              ),
+                              const SizedBox(height: 20),
+                              Wrap(
+                                spacing: 12,
+                                runSpacing: 12,
+                                children: [
+                                  FilledButton.icon(
+                                    onPressed: () => _handleGetStarted(context),
+                                    icon: const Icon(Icons.rocket_launch_rounded),
+                                    label: Text(l10n.t('btn_get_started')),
+                                  ),
+                                  OutlinedButton.icon(
+                                    onPressed: () => _handleLogin(context),
+                                    icon: const Icon(Icons.login_rounded),
+                                    label: Text(l10n.t('btn_login')),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () => _handleExplore(context),
+                                    icon: const Icon(Icons.explore_outlined),
+                                    label: Text(l10n.t('btn_explore')),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 28),
-
-                    // Purpose Banner
-                    LicensiaCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Empowering Smart Licensing & Legal Awareness',
-                            style: theme.textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            'LICENSIA is a unified Android & Web platform designed to simplify '
-                            'license management, regulatory compliance, and legal awareness. '
-                            'Track obligations, understand statutory requirements, and make '
-                            'informed decisions with clarity.',
-                            style: theme.textTheme.bodyLarge,
-                          ),
-                          const SizedBox(height: 20),
-                          Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              FilledButton.icon(
-                                onPressed: () => _handleGetStarted(context),
-                                icon: const Icon(Icons.rocket_launch_rounded),
-                                label: const Text('Get Started'),
-                              ),
-                              OutlinedButton.icon(
-                                onPressed: () => _handleLogin(context),
-                                icon: const Icon(Icons.login_rounded),
-                                label: const Text('Login'),
-                              ),
-                              TextButton.icon(
-                                onPressed: () => _handleExplore(context),
-                                icon: const Icon(Icons.explore_outlined),
-                                label: const Text('Explore'),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
                     const SizedBox(height: 24),
 
                     // Benefits & Legal Awareness Objectives
@@ -214,6 +221,8 @@ class WelcomeScreen extends StatelessWidget {
           ),
         ),
       ),
+        );
+      },
     );
   }
 }

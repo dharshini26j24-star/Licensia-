@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_config.dart';
 import '../models/navigation_item.dart';
+import 'language_switcher.dart';
 import 'responsive_layout.dart';
 
 /// Adaptive shell supporting Mobile (NavigationBar), Tablet (compact NavigationRail),
@@ -36,6 +37,7 @@ class ResponsiveShell extends StatelessWidget {
             ],
           ),
           centerTitle: false,
+          actions: const [LanguageSwitcher()],
         ),
         body: Row(
           children: [
@@ -67,6 +69,7 @@ class ResponsiveShell extends StatelessWidget {
       appBar: AppBar(
         title: const Text(AppConfig.appName),
         centerTitle: false,
+        actions: const [LanguageSwitcher()],
       ),
       body: IndexedStack(index: selectedIndex, children: destinations),
       bottomNavigationBar: NavigationBar(

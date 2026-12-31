@@ -9,6 +9,7 @@ import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/profile_screen.dart';
+import 'services/locale_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/responsive_shell.dart';
 
@@ -25,39 +26,6 @@ class LicensiaApp extends StatefulWidget {
 class _LicensiaAppState extends State<LicensiaApp> {
   final AppState _appState = AppState();
 
-  static const List<NavigationItem> _navItems = [
-    NavigationItem(
-      label: 'Home',
-      route: AppRoutes.dashboard,
-      icon: Icons.home_outlined,
-      selectedIcon: Icons.home,
-    ),
-    NavigationItem(
-      label: 'Calculate',
-      route: AppRoutes.calculator,
-      icon: Icons.calculate_outlined,
-      selectedIcon: Icons.calculate,
-    ),
-    NavigationItem(
-      label: 'History',
-      route: AppRoutes.history,
-      icon: Icons.history_outlined,
-      selectedIcon: Icons.history,
-    ),
-    NavigationItem(
-      label: 'Guide',
-      route: AppRoutes.guide,
-      icon: Icons.menu_book_outlined,
-      selectedIcon: Icons.menu_book,
-    ),
-    NavigationItem(
-      label: 'Profile',
-      route: AppRoutes.profile,
-      icon: Icons.person_outline_rounded,
-      selectedIcon: Icons.person_rounded,
-    ),
-  ];
-
   @override
   void dispose() {
     _appState.dispose();
@@ -67,8 +35,42 @@ class _LicensiaAppState extends State<LicensiaApp> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _appState,
+      listenable: Listenable.merge([_appState, LocaleService.instance]),
       builder: (context, _) {
+        final l10n = LocaleService.instance.l10n;
+        final navItems = <NavigationItem>[
+          NavigationItem(
+            label: l10n.t('nav_home'),
+            route: AppRoutes.dashboard,
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home,
+          ),
+          NavigationItem(
+            label: l10n.t('nav_calculate'),
+            route: AppRoutes.calculator,
+            icon: Icons.calculate_outlined,
+            selectedIcon: Icons.calculate,
+          ),
+          NavigationItem(
+            label: l10n.t('nav_history'),
+            route: AppRoutes.history,
+            icon: Icons.history_outlined,
+            selectedIcon: Icons.history,
+          ),
+          NavigationItem(
+            label: l10n.t('nav_guide'),
+            route: AppRoutes.guide,
+            icon: Icons.menu_book_outlined,
+            selectedIcon: Icons.menu_book,
+          ),
+          NavigationItem(
+            label: l10n.t('nav_profile'),
+            route: AppRoutes.profile,
+            icon: Icons.person_outline_rounded,
+            selectedIcon: Icons.person_rounded,
+          ),
+        ];
+
         final destinations = <Widget>[
           DashboardScreen(
             onCalculate: () => _appState.setSelectedIndex(1),
@@ -92,7 +94,7 @@ class _LicensiaAppState extends State<LicensiaApp> {
           home: ResponsiveShell(
             selectedIndex: _appState.selectedIndex,
             onDestinationSelected: _appState.setSelectedIndex,
-            items: _navItems,
+            items: navItems,
             destinations: destinations,
           ),
         );

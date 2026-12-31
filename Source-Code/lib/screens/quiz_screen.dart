@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../models/quiz_models.dart';
 import '../models/user_profile.dart';
 import '../routes/app_routes.dart';
+import '../services/locale_service.dart';
 import '../services/profile_service.dart';
 import '../services/recommendation_service.dart';
 import '../widgets/animated_fade_slide.dart';
+import '../widgets/language_switcher.dart';
 import '../widgets/licensia_card.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/stat_tile.dart';
@@ -66,297 +68,321 @@ class _QuizHubScreenState extends State<QuizHubScreen> {
     final profile = _profile ?? ProfileService.instance.currentProfile;
     final passedCount = profile.quizHistory.where((q) => q.passed).length;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Interactive Quizzes'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: OutlinedButton.icon(
-              onPressed: () =>
-                  Navigator.of(context).pushNamed(AppRoutes.assessments),
-              icon: const Icon(Icons.assessment_outlined, size: 18),
-              label: const Text('Pre / Post Test'),
-            ),
+    return ListenableBuilder(
+      listenable: LocaleService.instance,
+      builder: (context, _) {
+        final l10n = LocaleService.instance.l10n;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(l10n.t('quizzes_title')),
+            actions: [
+              const LanguageSwitcher(),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.assessments),
+                  icon: const Icon(Icons.assessment_outlined, size: 18),
+                  label: Text(l10n.t('btn_pre_post')),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: isWide ? 32 : 16,
-            vertical: 20,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1080),
-              child: AnimatedFadeSlide(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Hero Banner
-                    Container(
-                      padding: const EdgeInsets.all(22),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [colors.primary, colors.secondary],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'KNOWLEDGE CHECKS',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.8,
-                              fontSize: 12,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: isWide ? 32 : 16,
+                vertical: 20,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1080),
+                  child: AnimatedFadeSlide(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Hero Banner
+                        Container(
+                          padding: const EdgeInsets.all(22),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [colors.primary, colors.secondary],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
                             ),
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                          SizedBox(height: 6),
-                          Text(
-                            'Test Your Licensing & Legal Skills',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            'Practice with Multiple-Choice, True/False, and Scenario-Based '
-                            'quizzes with automatic scoring, explanations, and answer review.',
-                            style: TextStyle(color: Colors.white, height: 1.4),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // KPI Stats
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final tiles = [
-                          StatTile(
-                            title: 'Average Score',
-                            value: '${profile.averageQuizScore}%',
-                            subtitle: 'Across all attempts',
-                            icon: Icons.insights_rounded,
-                          ),
-                          StatTile(
-                            title: 'Quizzes Taken',
-                            value: '${profile.quizHistory.length}',
-                            subtitle: '$passedCount passed (70%+)',
-                            icon: Icons.quiz_outlined,
-                          ),
-                        ];
-                        if (constraints.maxWidth >= 600) {
-                          return Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(child: tiles[0]),
-                              const SizedBox(width: 12),
-                              Expanded(child: tiles[1]),
-                            ],
-                          );
-                        }
-                        return Column(
-                          children: [
-                            tiles[0],
-                            const SizedBox(height: 10),
-                            tiles[1],
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Filter Chips
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: QuizCatalog.filterCategories.map((cat) {
-                        return ChoiceChip(
-                          label: Text(cat),
-                          selected: _selectedFilter == cat,
-                          onSelected: (_) =>
-                              setState(() => _selectedFilter = cat),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 18),
-
-                    // Quiz Pack Cards
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final cols = constraints.maxWidth >= 760 ? 2 : 1;
-                        final width =
-                            (constraints.maxWidth - (cols - 1) * 14) / cols;
-
-                        return Wrap(
-                          spacing: 14,
-                          runSpacing: 14,
-                          children: _visiblePacks.map((pack) {
-                            return SizedBox(
-                              width: width,
-                              child: LicensiaCard(
-                                onTap: () => _startQuiz(pack),
-                                padding: const EdgeInsets.all(20),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.all(10),
-                                          decoration: BoxDecoration(
-                                            color: pack.accent
-                                                .withValues(alpha: 0.12),
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                          ),
-                                          child: Icon(
-                                            pack.icon,
-                                            color: pack.accent,
-                                            size: 24,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                '${pack.category} • ${pack.difficulty}',
-                                                style: theme
-                                                    .textTheme.labelSmall
-                                                    ?.copyWith(
-                                                  color: pack.accent,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                              Text(
-                                                pack.title,
-                                                style:
-                                                    theme.textTheme.titleMedium,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      pack.subtitle,
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-                                    const SizedBox(height: 14),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Chip(
-                                          label: Text(
-                                            '${pack.questions.length} Questions',
-                                          ),
-                                          visualDensity: VisualDensity.compact,
-                                        ),
-                                        FilledButton.icon(
-                                          onPressed: () => _startQuiz(pack),
-                                          icon: const Icon(
-                                            Icons.play_arrow_rounded,
-                                            size: 18,
-                                          ),
-                                          label: const Text('Start Quiz'),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                              Text(
+                                l10n.t('quizzes_eyebrow'),
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.8,
+                                  fontSize: 12,
                                 ),
                               ),
+                              const SizedBox(height: 6),
+                              Text(
+                                l10n.t('quizzes_hero'),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                l10n.t('quizzes_hero_sub'),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // KPI Stats
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final tiles = [
+                              StatTile(
+                                title: l10n.t('quiz_avg_score'),
+                                value: '${profile.averageQuizScore}%',
+                                subtitle: '${profile.quizHistory.length} ${l10n.t('quiz_taken')}',
+                                icon: Icons.insights_rounded,
+                              ),
+                              StatTile(
+                                title: l10n.t('quiz_taken'),
+                                value: '${profile.quizHistory.length}',
+                                subtitle: '$passedCount ${l10n.t('quiz_pass_badge')} (70%+)',
+                                icon: Icons.quiz_outlined,
+                              ),
+                            ];
+                            if (constraints.maxWidth >= 600) {
+                              return Row(
+                                children: [
+                                  Expanded(child: tiles[0]),
+                                  const SizedBox(width: 12),
+                                  Expanded(child: tiles[1]),
+                                ],
+                              );
+                            }
+                            return Column(
+                              children: [
+                                tiles[0],
+                                const SizedBox(height: 10),
+                                tiles[1],
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Filter Chips
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: QuizCatalog.filterCategories.map((cat) {
+                            return ChoiceChip(
+                              label: Text(l10n.quizFilterLabel(cat)),
+                              selected: _selectedFilter == cat,
+                              onSelected: (_) =>
+                                  setState(() => _selectedFilter = cat),
                             );
                           }).toList(),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 24),
+                        ),
+                        const SizedBox(height: 18),
 
-                    // Recent Quiz History
-                    Text('Recent Quiz History', style: theme.textTheme.titleLarge),
-                    const SizedBox(height: 10),
-                    LicensiaCard(
-                      child: profile.quizHistory.isEmpty
-                          ? Text(
-                              'No quizzes completed yet. Start a quiz above to track your scores.',
-                              style: theme.textTheme.bodyMedium,
-                            )
-                          : Column(
-                              children: profile.quizHistory.take(6).map((entry) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: colors.surfaceContainerLow,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Row(
+                        // Quiz Pack Cards
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final cols = constraints.maxWidth >= 760 ? 2 : 1;
+                            final width =
+                                (constraints.maxWidth - (cols - 1) * 14) / cols;
+
+                            return Wrap(
+                              spacing: 14,
+                              runSpacing: 14,
+                              children: _visiblePacks.map((pack) {
+                                return SizedBox(
+                                  width: width,
+                                  child: LicensiaCard(
+                                    onTap: () => _startQuiz(pack),
+                                    padding: const EdgeInsets.all(20),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Icon(
-                                          entry.passed
-                                              ? Icons.check_circle_rounded
-                                              : Icons.refresh_rounded,
-                                          color: entry.passed
-                                              ? const Color(0xFF16A34A)
-                                              : const Color(0xFFD97706),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                entry.title,
-                                                style: theme.textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                  fontWeight: FontWeight.w600,
-                                                ),
+                                        Row(
+                                          children: [
+                                            Container(
+                                              padding: const EdgeInsets.all(10),
+                                              decoration: BoxDecoration(
+                                                color: pack.accent
+                                                    .withValues(alpha: 0.12),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
                                               ),
-                                              Text(
-                                                'Score: ${entry.score}/${entry.totalQuestions} • ${_formatDate(entry.completedAt)}',
-                                                style: theme.textTheme.bodySmall,
+                                              child: Icon(
+                                                pack.icon,
+                                                color: pack.accent,
+                                                size: 24,
                                               ),
-                                            ],
-                                          ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    '${l10n.quizFilterLabel(pack.category)} • ${l10n.difficultyLabel(pack.difficulty)}',
+                                                    style: theme
+                                                        .textTheme.labelSmall
+                                                        ?.copyWith(
+                                                      color: pack.accent,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    l10n.quizPackTitle(pack),
+                                                    style: theme
+                                                        .textTheme.titleMedium,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                        Chip(
-                                          label: Text(
-                                            '${entry.percentage.round()}% ${entry.passed ? 'Pass' : 'Review'}',
-                                          ),
-                                          backgroundColor: entry.passed
-                                              ? colors.primaryContainer
-                                              : colors.errorContainer,
-                                          visualDensity: VisualDensity.compact,
+                                        const SizedBox(height: 10),
+                                        Text(
+                                          l10n.quizPackSubtitle(pack),
+                                          style: theme.textTheme.bodyMedium,
+                                        ),
+                                        const SizedBox(height: 14),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Chip(
+                                              label: Text(
+                                                '${pack.questions.length} ${l10n.t('quiz_questions_label')}',
+                                              ),
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                            ),
+                                            FilledButton.icon(
+                                              onPressed: () => _startQuiz(pack),
+                                              icon: const Icon(
+                                                Icons.play_arrow_rounded,
+                                                size: 18,
+                                              ),
+                                              label: Text(
+                                                l10n.t('btn_start_quiz'),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
                                   ),
                                 );
                               }).toList(),
-                            ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 24),
+
+                        // Recent Quiz History
+                        Text(
+                          l10n.t('quiz_recent_history'),
+                          style: theme.textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 10),
+                        LicensiaCard(
+                          child: profile.quizHistory.isEmpty
+                              ? Text(
+                                  l10n.t('quizzes_hero_sub'),
+                                  style: theme.textTheme.bodyMedium,
+                                )
+                              : Column(
+                                  children:
+                                      profile.quizHistory.take(6).map((entry) {
+                                    return Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 10),
+                                      child: Container(
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          color: colors.surfaceContainerLow,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              entry.passed
+                                                  ? Icons.check_circle_rounded
+                                                  : Icons.refresh_rounded,
+                                              color: entry.passed
+                                                  ? const Color(0xFF16A34A)
+                                                  : const Color(0xFFD97706),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    entry.title,
+                                                    style: theme
+                                                        .textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    '${entry.score}/${entry.totalQuestions} • ${_formatDate(entry.completedAt)}',
+                                                    style: theme
+                                                        .textTheme.bodySmall,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            Chip(
+                                              label: Text(
+                                                '${entry.percentage.round()}% ${entry.passed ? l10n.t('quiz_pass_badge') : l10n.t('quiz_review_badge')}',
+                                              ),
+                                              backgroundColor: entry.passed
+                                                  ? colors.primaryContainer
+                                                  : colors.errorContainer,
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -427,10 +453,11 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
       incorrectIds: incorrectIds,
     );
 
+    final loc = LocaleService.instance.l10n;
     await ProfileService.instance.addQuizEntry(
       QuizHistoryEntry(
         id: '${widget.pack.id}-${DateTime.now().millisecondsSinceEpoch}',
-        title: widget.pack.title,
+        title: loc.quizPackTitle(widget.pack),
         score: finalScore,
         totalQuestions: widget.pack.questions.length,
         completedAt: DateTime.now(),
@@ -452,20 +479,32 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_finished) {
-      return _buildResultsAndReview(context);
-    }
+    return ListenableBuilder(
+      listenable: LocaleService.instance,
+      builder: (context, _) {
+        if (_finished) {
+          return _buildResultsAndReview(context);
+        }
+        return _buildQuestionView(context);
+      },
+    );
+  }
 
+  Widget _buildQuestionView(BuildContext context) {
+    final l10n = LocaleService.instance.l10n;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isWide = !ResponsiveLayout.isMobile(context);
     final total = widget.pack.questions.length;
     final selected = _selectedAnswers[_currentIndex];
     final isCorrect = selected == _question.correctIndex;
+    final options = l10n.questionOptions(_question);
+    final scenario = l10n.questionScenario(_question);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.pack.title),
+        title: Text(l10n.quizPackTitle(widget.pack)),
+        actions: const [LanguageSwitcher()],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -477,7 +516,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 820),
               child: AnimatedFadeSlide(
-                key: ValueKey(_question.id),
+                key: ValueKey('${_question.id}-${l10n.language.code}'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -486,7 +525,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Question ${_currentIndex + 1} of $total',
+                          '${_currentIndex + 1} / $total',
                           style: theme.textTheme.titleMedium,
                         ),
                         Chip(
@@ -495,7 +534,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                             size: 16,
                             color: _question.type.color,
                           ),
-                          label: Text(_question.type.label),
+                          label: Text(l10n.quizTypeLabel(_question.type)),
                           visualDensity: VisualDensity.compact,
                         ),
                       ],
@@ -517,7 +556,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (_question.scenarioContext != null) ...[
+                          if (scenario != null) ...[
                             Container(
                               width: double.infinity,
                               padding: const EdgeInsets.all(14),
@@ -534,7 +573,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'SCENARIO',
+                                    l10n.t('quiz_scenario_badge'),
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: _question.type.color,
                                       fontWeight: FontWeight.w800,
@@ -543,7 +582,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    _question.scenarioContext!,
+                                    scenario,
                                     style: theme.textTheme.bodyMedium,
                                   ),
                                 ],
@@ -552,13 +591,13 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                             const SizedBox(height: 14),
                           ],
                           Text(
-                            _question.prompt,
+                            l10n.questionPrompt(_question),
                             style: theme.textTheme.titleLarge,
                           ),
                           const SizedBox(height: 18),
 
                           // Answer Options
-                          ..._question.options.asMap().entries.map((entry) {
+                          ...options.asMap().entries.map((entry) {
                             final idx = entry.key;
                             final optionText = entry.value;
                             final isSelected = selected == idx;
@@ -656,15 +695,15 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                                       const SizedBox(width: 8),
                                       Text(
                                         isCorrect
-                                            ? 'Correct!'
-                                            : 'Not quite — here is why:',
+                                            ? l10n.t('quiz_correct')
+                                            : l10n.t('quiz_incorrect'),
                                         style: theme.textTheme.titleMedium,
                                       ),
                                     ],
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    _question.explanation,
+                                    l10n.questionExplanation(_question),
                                     style: theme.textTheme.bodyMedium,
                                   ),
                                 ],
@@ -683,7 +722,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                           ? FilledButton.icon(
                               onPressed: selected != null ? _checkAnswer : null,
                               icon: const Icon(Icons.fact_check_outlined),
-                              label: const Text('Check Answer'),
+                              label: Text(l10n.t('btn_check_answer')),
                             )
                           : FilledButton.icon(
                               onPressed: _nextOrFinish,
@@ -694,8 +733,8 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                               ),
                               label: Text(
                                 _currentIndex < total - 1
-                                    ? 'Next Question'
-                                    : 'View Score & Answer Review',
+                                    ? l10n.t('btn_next_question')
+                                    : l10n.t('btn_view_results'),
                               ),
                             ),
                     ),
@@ -710,6 +749,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
   }
 
   Widget _buildResultsAndReview(BuildContext context) {
+    final l10n = LocaleService.instance.l10n;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isWide = !ResponsiveLayout.isMobile(context);
@@ -719,7 +759,10 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
     final passed = pct >= 70;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Quiz Results & Answer Review')),
+      appBar: AppBar(
+        title: Text(l10n.t('quiz_results_title')),
+        actions: const [LanguageSwitcher()],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(
@@ -757,7 +800,9 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            passed ? 'Great Job! You Passed!' : 'Keep Practicing!',
+                            passed
+                                ? l10n.t('quiz_passed')
+                                : l10n.t('quiz_keep_practicing'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 24,
@@ -766,7 +811,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Score: $score / $total ($pct%) — Saved to Quiz History',
+                            '$score / $total ($pct%) — ${l10n.t('quiz_saved_notice')}',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 16,
@@ -786,7 +831,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                                   foregroundColor: colors.primary,
                                 ),
                                 icon: const Icon(Icons.replay_rounded),
-                                label: const Text('Retake Quiz'),
+                                label: Text(l10n.t('btn_retake_quiz')),
                               ),
                               OutlinedButton.icon(
                                 onPressed: () => Navigator.of(context).pop(),
@@ -795,7 +840,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                                   side: const BorderSide(color: Colors.white70),
                                 ),
                                 icon: const Icon(Icons.arrow_back_rounded),
-                                label: const Text('Back to Quizzes'),
+                                label: Text(l10n.t('btn_back_quizzes')),
                               ),
                             ],
                           ),
@@ -805,7 +850,10 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                     const SizedBox(height: 22),
 
                     // Full Answer Review
-                    Text('Answer Review', style: theme.textTheme.titleLarge),
+                    Text(
+                      l10n.t('quiz_answer_review'),
+                      style: theme.textTheme.titleLarge,
+                    ),
                     const SizedBox(height: 12),
                     ...widget.pack.questions.asMap().entries.map((entry) {
                       final i = entry.key;
@@ -815,6 +863,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                       final badgeColor = correct
                           ? const Color(0xFF16A34A)
                           : const Color(0xFFDC2626);
+                      final opts = l10n.questionOptions(q);
 
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 12),
@@ -834,7 +883,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'Q${i + 1}: ${q.prompt}',
+                                      'Q${i + 1}: ${l10n.questionPrompt(q)}',
                                       style: theme.textTheme.titleMedium,
                                     ),
                                   ),
@@ -842,7 +891,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                               ),
                               const SizedBox(height: 10),
                               Text(
-                                'Your answer: ${userIdx != null ? q.options[userIdx] : 'Not answered'}',
+                                '${l10n.t('quiz_your_answer')}: ${userIdx != null ? opts[userIdx] : '—'}',
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: badgeColor,
                                   fontWeight: FontWeight.w600,
@@ -851,7 +900,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                               if (!correct) ...[
                                 const SizedBox(height: 4),
                                 Text(
-                                  'Correct answer: ${q.options[q.correctIndex]}',
+                                  '${l10n.t('quiz_correct_answer')}: ${opts[q.correctIndex]}',
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: const Color(0xFF16A34A),
                                     fontWeight: FontWeight.w600,
@@ -867,7 +916,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  q.explanation,
+                                  l10n.questionExplanation(q),
                                   style: theme.textTheme.bodySmall,
                                 ),
                               ),

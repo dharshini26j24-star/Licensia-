@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../models/learning_module.dart';
 import '../models/user_profile.dart';
 import '../services/learning_progress_service.dart';
+import '../services/locale_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/animated_fade_slide.dart';
+import '../widgets/language_switcher.dart';
 import '../widgets/licensia_card.dart';
 import '../widgets/responsive_layout.dart';
 
@@ -53,22 +55,20 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
   }
 
   Future<void> _confirmResetProgress() async {
+    final l10n = LocaleService.instance.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset Learning Progress?'),
-        content: const Text(
-          'This will clear all completed lessons across Beginner, Intermediate, '
-          'and Advanced modules.',
-        ),
+        title: Text(l10n.t('reset_progress_title')),
+        content: Text(l10n.t('reset_progress_body')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.t('btn_cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Reset'),
+            child: Text(l10n.t('btn_reset')),
           ),
         ],
       ),
@@ -79,7 +79,7 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
       if (!mounted) return;
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Learning progress reset')),
+        SnackBar(content: Text(l10n.t('reset_progress_notice'))),
       );
     }
   }
@@ -102,378 +102,385 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
     final total = progressService.totalCount;
     final overallPercent = (progressService.overallProgress * 100).round();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Learning Modules'),
-        actions: [
-          if (completed > 0)
-            IconButton(
-              tooltip: 'Reset progress',
-              onPressed: _confirmResetProgress,
-              icon: const Icon(Icons.restart_alt_rounded),
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: isWide ? 32 : 16,
-            vertical: 20,
+    return ListenableBuilder(
+      listenable: LocaleService.instance,
+      builder: (context, _) {
+        final loc = LocaleService.instance.l10n;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(loc.t('modules_title')),
+            actions: [
+              const LanguageSwitcher(),
+              if (completed > 0)
+                IconButton(
+                  tooltip: loc.t('btn_reset'),
+                  onPressed: _confirmResetProgress,
+                  icon: const Icon(Icons.restart_alt_rounded),
+                ),
+            ],
           ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1080),
-              child: AnimatedFadeSlide(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Hero Progress Banner
-                    Container(
-                      padding: const EdgeInsets.all(22),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [colors.primary, colors.secondary],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'STRUCTURED CURRICULUM',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.8,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          const Text(
-                            'Beginner, Intermediate & Advanced Modules',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '$completed of $total lessons completed ($overallPercent%) — progress saves automatically.',
-                            style: const TextStyle(color: Colors.white, height: 1.4),
-                          ),
-                          const SizedBox(height: 14),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: LinearProgressIndicator(
-                              value: progressService.overallProgress,
-                              minHeight: 10,
-                              backgroundColor: Colors.white24,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Level Progress Summary Row
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final levelCards = LearningLevel.values.map((level) {
-                          final pct =
-                              (progressService.levelProgress(level) * 100).round();
-                          final selected = _selectedLevel == level;
-                          return LicensiaCard(
-                            onTap: () => setState(() {
-                              _selectedLevel = selected ? null : level;
-                            }),
-                            padding: const EdgeInsets.all(14),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Icon(level.icon, color: level.color, size: 20),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        level.label,
-                                        style: theme.textTheme.titleMedium
-                                            ?.copyWith(color: level.color),
-                                      ),
-                                    ),
-                                    Text(
-                                      '$pct%',
-                                      style: theme.textTheme.labelLarge?.copyWith(
-                                        color: level.color,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(6),
-                                  child: LinearProgressIndicator(
-                                    value: progressService.levelProgress(level),
-                                    minHeight: 6,
-                                    backgroundColor:
-                                        level.color.withValues(alpha: 0.14),
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      level.color,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList();
-
-                        if (constraints.maxWidth >= 700) {
-                          return Row(
-                            children: levelCards
-                                .map(
-                                  (c) => Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 5,
-                                      ),
-                                      child: c,
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                          );
-                        }
-                        return Column(
-                          children: levelCards
-                              .map(
-                                (c) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: c,
-                                ),
-                              )
-                              .toList(),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Level Filter Chips
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: isWide ? 32 : 16,
+                vertical: 20,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1080),
+                  child: AnimatedFadeSlide(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        ChoiceChip(
-                          label: const Text('All Levels'),
-                          selected: _selectedLevel == null,
-                          onSelected: (_) => setState(() => _selectedLevel = null),
-                        ),
-                        ...LearningLevel.values.map(
-                          (level) => ChoiceChip(
-                            avatar: Icon(level.icon, size: 18, color: level.color),
-                            label: Text(level.label),
-                            selected: _selectedLevel == level,
-                            onSelected: (_) =>
-                                setState(() => _selectedLevel = level),
+                        // Hero Progress Banner
+                        Container(
+                          padding: const EdgeInsets.all(22),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [colors.primary, colors.secondary],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-
-                    // Module Cards
-                    ..._visibleModules.map((module) {
-                      final doneCount =
-                          progressService.completedLessonsInModule(module);
-                      final totalLessons = module.lessons.length;
-                      final modProgress = progressService.moduleProgress(module);
-                      final isDone = progressService.isModuleCompleted(module);
-
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: LicensiaCard(
-                          padding: const EdgeInsets.all(20),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: module.level.color
-                                          .withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Icon(
-                                      module.icon,
-                                      color: module.level.color,
-                                      size: 26,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Wrap(
-                                          spacing: 8,
-                                          runSpacing: 6,
-                                          crossAxisAlignment:
-                                              WrapCrossAlignment.center,
-                                          children: [
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 3,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: module.level.color,
-                                                borderRadius:
-                                                    BorderRadius.circular(8),
-                                              ),
-                                              child: Text(
-                                                module.level.label.toUpperCase(),
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 11,
-                                                ),
-                                              ),
-                                            ),
-                                            Text(
-                                              '${module.totalMinutes} min • $doneCount/$totalLessons lessons',
-                                              style: theme.textTheme.bodySmall,
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          module.title,
-                                          style: theme.textTheme.titleLarge,
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          module.subtitle,
-                                          style: theme.textTheme.bodyMedium,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  if (isDone)
-                                    Icon(
-                                      Icons.verified_rounded,
-                                      color: module.level.color,
-                                      size: 26,
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: LinearProgressIndicator(
-                                  value: modProgress,
-                                  minHeight: 7,
-                                  backgroundColor:
-                                      module.level.color.withValues(alpha: 0.14),
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    module.level.color,
-                                  ),
+                              Text(
+                                loc.t('modules_eyebrow'),
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.8,
+                                  fontSize: 12,
                                 ),
                               ),
-                              const SizedBox(height: 12),
-                              ...module.lessons.asMap().entries.map((entry) {
-                                final lessonIdx = entry.key;
-                                final lesson = entry.value;
-                                final lessonDone =
-                                    progressService.isLessonCompleted(lesson.id);
-                                return InkWell(
-                                  borderRadius: BorderRadius.circular(10),
-                                  onTap: () => _openModule(
-                                    module,
-                                    initialLesson: lessonIdx,
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 8,
-                                      horizontal: 4,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          lessonDone
-                                              ? Icons.check_circle_rounded
-                                              : Icons
-                                                  .radio_button_unchecked_rounded,
-                                          color: lessonDone
-                                              ? module.level.color
-                                              : colors.outline,
-                                          size: 20,
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            lesson.title,
-                                            style: theme.textTheme.bodyLarge
-                                                ?.copyWith(
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                        Text(
-                                          '${lesson.durationMinutes} min',
-                                          style: theme.textTheme.bodySmall,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        const Icon(
-                                          Icons.chevron_right_rounded,
-                                          size: 18,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }),
-                              const SizedBox(height: 10),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: FilledButton.icon(
-                                  onPressed: () => _openModule(module),
-                                  icon: Icon(
-                                    isDone
-                                        ? Icons.replay_rounded
-                                        : Icons.play_arrow_rounded,
-                                  ),
-                                  label: Text(
-                                    isDone
-                                        ? 'Review Module'
-                                        : doneCount > 0
-                                            ? 'Continue Module'
-                                            : 'Start Module',
+                              const SizedBox(height: 6),
+                              Text(
+                                loc.t('modules_hero'),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                '$completed/$total ($overallPercent%)',
+                                style: const TextStyle(color: Colors.white, height: 1.4),
+                              ),
+                              const SizedBox(height: 14),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: LinearProgressIndicator(
+                                  value: progressService.overallProgress,
+                                  minHeight: 10,
+                                  backgroundColor: Colors.white24,
+                                  valueColor: const AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
                                   ),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      );
-                    }),
-                  ],
+                        const SizedBox(height: 16),
+
+                        // Level Progress Summary Row
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final levelCards = LearningLevel.values.map((level) {
+                              final pct =
+                                  (progressService.levelProgress(level) * 100).round();
+                              final selected = _selectedLevel == level;
+                              return LicensiaCard(
+                                onTap: () => setState(() {
+                                  _selectedLevel = selected ? null : level;
+                                }),
+                                padding: const EdgeInsets.all(14),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(level.icon, color: level.color, size: 20),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            loc.levelLabel(level),
+                                            style: theme.textTheme.titleMedium
+                                                ?.copyWith(color: level.color),
+                                          ),
+                                        ),
+                                        Text(
+                                          '$pct%',
+                                          style: theme.textTheme.labelLarge?.copyWith(
+                                            color: level.color,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(6),
+                                      child: LinearProgressIndicator(
+                                        value: progressService.levelProgress(level),
+                                        minHeight: 6,
+                                        backgroundColor:
+                                            level.color.withValues(alpha: 0.14),
+                                        valueColor: AlwaysStoppedAnimation<Color>(
+                                          level.color,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList();
+
+                            if (constraints.maxWidth >= 700) {
+                              return Row(
+                                children: levelCards
+                                    .map(
+                                      (c) => Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 5,
+                                          ),
+                                          child: c,
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                              );
+                            }
+                            return Column(
+                              children: levelCards
+                                  .map(
+                                    (c) => Padding(
+                                      padding: const EdgeInsets.only(bottom: 10),
+                                      child: c,
+                                    ),
+                                  )
+                                  .toList(),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Level Filter Chips
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            ChoiceChip(
+                              label: Text(loc.t('all_levels')),
+                              selected: _selectedLevel == null,
+                              onSelected: (_) => setState(() => _selectedLevel = null),
+                            ),
+                            ...LearningLevel.values.map(
+                              (level) => ChoiceChip(
+                                avatar: Icon(level.icon, size: 18, color: level.color),
+                                label: Text(loc.levelLabel(level)),
+                                selected: _selectedLevel == level,
+                                onSelected: (_) =>
+                                    setState(() => _selectedLevel = level),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+
+                        // Module Cards
+                        ..._visibleModules.map((module) {
+                          final doneCount =
+                              progressService.completedLessonsInModule(module);
+                          final totalLessons = module.lessons.length;
+                          final modProgress = progressService.moduleProgress(module);
+                          final isDone = progressService.isModuleCompleted(module);
+
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: LicensiaCard(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          color: module.level.color
+                                              .withValues(alpha: 0.12),
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Icon(
+                                          module.icon,
+                                          color: module.level.color,
+                                          size: 26,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Wrap(
+                                              spacing: 8,
+                                              runSpacing: 6,
+                                              crossAxisAlignment:
+                                                  WrapCrossAlignment.center,
+                                              children: [
+                                                Container(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 3,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: module.level.color,
+                                                    borderRadius:
+                                                        BorderRadius.circular(8),
+                                                  ),
+                                                  child: Text(
+                                                    loc.levelLabel(module.level),
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontWeight: FontWeight.w700,
+                                                      fontSize: 11,
+                                                    ),
+                                                  ),
+                                                ),
+                                                Text(
+                                                  '${module.totalMinutes} ${loc.t('min_short')} • $doneCount/$totalLessons',
+                                                  style: theme.textTheme.bodySmall,
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              loc.moduleTitle(module),
+                                              style: theme.textTheme.titleLarge,
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              loc.moduleSubtitle(module),
+                                              style: theme.textTheme.bodyMedium,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      if (isDone)
+                                        Icon(
+                                          Icons.verified_rounded,
+                                          color: module.level.color,
+                                          size: 26,
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(6),
+                                    child: LinearProgressIndicator(
+                                      value: modProgress,
+                                      minHeight: 7,
+                                      backgroundColor:
+                                          module.level.color.withValues(alpha: 0.14),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        module.level.color,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  ...module.lessons.asMap().entries.map((entry) {
+                                    final lessonIdx = entry.key;
+                                    final lesson = entry.value;
+                                    final lessonDone =
+                                        progressService.isLessonCompleted(lesson.id);
+                                    return InkWell(
+                                      borderRadius: BorderRadius.circular(10),
+                                      onTap: () => _openModule(
+                                        module,
+                                        initialLesson: lessonIdx,
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 8,
+                                          horizontal: 4,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              lessonDone
+                                                  ? Icons.check_circle_rounded
+                                                  : Icons
+                                                      .radio_button_unchecked_rounded,
+                                              color: lessonDone
+                                                  ? module.level.color
+                                                  : colors.outline,
+                                              size: 20,
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: Text(
+                                                loc.lessonTitle(lesson),
+                                                style: theme.textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ),
+                                            Text(
+                                              '${lesson.durationMinutes} ${loc.t('min_short')}',
+                                              style: theme.textTheme.bodySmall,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            const Icon(
+                                              Icons.chevron_right_rounded,
+                                              size: 18,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                  const SizedBox(height: 10),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: FilledButton.icon(
+                                      onPressed: () => _openModule(module),
+                                      icon: Icon(
+                                        isDone
+                                            ? Icons.replay_rounded
+                                            : Icons.play_arrow_rounded,
+                                      ),
+                                      label: Text(
+                                        isDone
+                                            ? loc.t('btn_review_module')
+                                            : doneCount > 0
+                                                ? loc.t('btn_continue_module')
+                                                : loc.t('btn_start_module'),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -514,31 +521,31 @@ class _ModuleLessonScreenState extends State<ModuleLessonScreen> {
     final willComplete = !progressService.isLessonCompleted(_lesson.id);
     await progressService.setLessonCompleted(_lesson.id, willComplete);
     if (!mounted) return;
+    final loc = LocaleService.instance.l10n;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          willComplete
-              ? 'Marked "${_lesson.title}" as completed!'
-              : 'Marked "${_lesson.title}" as incomplete',
+          loc.lessonCompletionNotice(loc.lessonTitle(_lesson), willComplete),
         ),
       ),
     );
   }
 
   Future<void> _bookmarkLesson() async {
+    final loc = LocaleService.instance.l10n;
     await ProfileService.instance.addBookmark(
       BookmarkItem(
         id: 'lesson-${_lesson.id}',
-        title: _lesson.title,
-        category: '${widget.module.level.label} Module',
+        title: loc.lessonTitle(_lesson),
+        category: '${loc.levelLabel(widget.module.level)} Module',
         savedAt: DateTime.now(),
       ),
     );
     if (!mounted) return;
     setState(() => _bookmarkedIds.add(_lesson.id));
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Bookmarked "${_lesson.title}"')),
+      SnackBar(content: Text(loc.bookmarkSavedNotice(loc.lessonTitle(_lesson)))),
     );
   }
 
@@ -550,281 +557,292 @@ class _ModuleLessonScreenState extends State<ModuleLessonScreen> {
     final isDone = LearningProgressService.instance.isLessonCompleted(_lesson.id);
     final isBookmarked = _bookmarkedIds.contains(_lesson.id);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.module.title),
-        actions: [
-          IconButton(
-            tooltip: 'Bookmark lesson',
-            onPressed: _bookmarkLesson,
-            icon: Icon(
-              isBookmarked
-                  ? Icons.bookmark_added_rounded
-                  : Icons.bookmark_add_outlined,
-            ),
+    return ListenableBuilder(
+      listenable: LocaleService.instance,
+      builder: (context, _) {
+        final loc = LocaleService.instance.l10n;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(loc.moduleTitle(widget.module)),
+            actions: [
+              const LanguageSwitcher(),
+              IconButton(
+                tooltip: loc.t('profile_bookmarks'),
+                onPressed: _bookmarkLesson,
+                icon: Icon(
+                  isBookmarked
+                      ? Icons.bookmark_added_rounded
+                      : Icons.bookmark_add_outlined,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: isWide ? 32 : 16,
-            vertical: 20,
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 960),
-              child: AnimatedFadeSlide(
-                key: ValueKey(_lesson.id),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Lesson switcher chips
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: List.generate(widget.module.lessons.length, (i) {
-                        final item = widget.module.lessons[i];
-                        final itemDone = LearningProgressService.instance
-                            .isLessonCompleted(item.id);
-                        return ChoiceChip(
-                          avatar: Icon(
-                            itemDone
-                                ? Icons.check_circle_rounded
-                                : Icons.article_outlined,
-                            size: 16,
-                            color: itemDone ? accent : null,
-                          ),
-                          label: Text('Lesson ${i + 1}'),
-                          selected: i == _lessonIndex,
-                          onSelected: (_) => setState(() => _lessonIndex = i),
-                        );
-                      }),
-                    ),
-                    const SizedBox(height: 16),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: isWide ? 32 : 16,
+                vertical: 20,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: AnimatedFadeSlide(
+                    key: ValueKey('${_lesson.id}-${loc.language.code}'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Lesson switcher chips
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: List.generate(widget.module.lessons.length, (i) {
+                            final item = widget.module.lessons[i];
+                            final itemDone = LearningProgressService.instance
+                                .isLessonCompleted(item.id);
+                            return ChoiceChip(
+                              avatar: Icon(
+                                itemDone
+                                    ? Icons.check_circle_rounded
+                                    : Icons.article_outlined,
+                                size: 16,
+                                color: itemDone ? accent : null,
+                              ),
+                              label: Text('${loc.t('lesson_label')} ${i + 1}'),
+                              selected: i == _lessonIndex,
+                              onSelected: (_) => setState(() => _lessonIndex = i),
+                            );
+                          }),
+                        ),
+                        const SizedBox(height: 16),
 
-                    // Main Lesson Card
-                    LicensiaCard(
-                      padding: const EdgeInsets.all(22),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final sideBySide = constraints.maxWidth >= 680;
-                          final illustration = _LessonIllustration(
-                            lesson: _lesson,
-                            accent: accent,
-                          );
+                        // Main Lesson Card
+                        LicensiaCard(
+                          padding: const EdgeInsets.all(22),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final sideBySide = constraints.maxWidth >= 680;
+                              final illustration = _LessonIllustration(
+                                lesson: _lesson,
+                                accent: accent,
+                              );
 
-                          final body = Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 6,
+                              final body = Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Chip(
-                                    label: Text(widget.module.level.label),
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                  Chip(
-                                    avatar: const Icon(
-                                      Icons.schedule_outlined,
-                                      size: 16,
-                                    ),
-                                    label: Text('${_lesson.durationMinutes} min'),
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                _lesson.title,
-                                style: theme.textTheme.headlineMedium,
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                _lesson.summary,
-                                style: theme.textTheme.bodyLarge,
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                'Key Takeaways',
-                                style: theme.textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: 8),
-                              ..._lesson.keyTakeaways.map(
-                                (point) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
                                     children: [
-                                      Icon(
-                                        Icons.check_circle,
-                                        size: 18,
-                                        color: accent,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          point,
-                                          style: theme.textTheme.bodyMedium,
+                                      Chip(
+                                        label: Text(
+                                          loc.levelLabel(widget.module.level),
                                         ),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                      Chip(
+                                        avatar: const Icon(
+                                          Icons.schedule_outlined,
+                                          size: 16,
+                                        ),
+                                        label: Text(
+                                          '${_lesson.durationMinutes} ${loc.t('min_short')}',
+                                        ),
+                                        visualDensity: VisualDensity.compact,
                                       ),
                                     ],
                                   ),
-                                ),
-                              ),
-                              const SizedBox(height: 14),
-
-                              // Practical Example Box
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: accent.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: accent.withValues(alpha: 0.25),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    loc.lessonTitle(_lesson),
+                                    style: theme.textTheme.headlineMedium,
                                   ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    loc.lessonSummary(_lesson),
+                                    style: theme.textTheme.bodyLarge,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    loc.t('key_takeaways'),
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  ...loc.lessonTakeaways(_lesson).map(
+                                    (point) => Padding(
+                                      padding: const EdgeInsets.only(bottom: 8),
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Icon(
+                                            Icons.check_circle,
+                                            size: 18,
+                                            color: accent,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              point,
+                                              style: theme.textTheme.bodyMedium,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+
+                                  // Practical Example Box
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: BoxDecoration(
+                                      color: accent.withValues(alpha: 0.08),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: accent.withValues(alpha: 0.25),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.lightbulb_outline_rounded,
+                                              color: accent,
+                                              size: 18,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Expanded(
+                                              child: Text(
+                                                loc.lessonExampleTitle(_lesson),
+                                                style: theme.textTheme.titleMedium
+                                                    ?.copyWith(color: accent),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          loc.lessonExampleBody(_lesson),
+                                          style: theme.textTheme.bodyMedium,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+
+                                  // Pro Tip Box
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: theme.colorScheme.surfaceContainerLow,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Icon(
-                                          Icons.lightbulb_outline_rounded,
-                                          color: accent,
+                                          Icons.tips_and_updates_outlined,
                                           size: 18,
+                                          color: theme.colorScheme.primary,
                                         ),
-                                        const SizedBox(width: 6),
+                                        const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            _lesson.exampleTitle,
-                                            style: theme.textTheme.titleMedium
-                                                ?.copyWith(color: accent),
+                                            '${loc.t('pro_tip_prefix')}: ${loc.lessonProTip(_lesson)}',
+                                            style: theme.textTheme.bodySmall?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      _lesson.exampleBody,
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 12),
+                                  ),
+                                ],
+                              );
 
-                              // Pro Tip Box
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.surfaceContainerLow,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
+                              if (sideBySide) {
+                                return Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon(
-                                      Icons.tips_and_updates_outlined,
-                                      size: 18,
-                                      color: theme.colorScheme.primary,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        'Pro Tip: ${_lesson.proTip}',
-                                        style: theme.textTheme.bodySmall?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
+                                    SizedBox(width: 230, child: illustration),
+                                    const SizedBox(width: 22),
+                                    Expanded(child: body),
                                   ],
-                                ),
-                              ),
-                            ],
-                          );
+                                );
+                              }
 
-                          if (sideBySide) {
-                            return Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SizedBox(width: 230, child: illustration),
-                                const SizedBox(width: 22),
-                                Expanded(child: body),
-                              ],
-                            );
-                          }
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              illustration,
-                              const SizedBox(height: 18),
-                              body,
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-
-                    // Action Footer
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 10,
-                      alignment: WrapAlignment.spaceBetween,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: _toggleComplete,
-                          style: isDone
-                              ? FilledButton.styleFrom(
-                                  backgroundColor: const Color(0xFF16A34A),
-                                )
-                              : null,
-                          icon: Icon(
-                            isDone
-                                ? Icons.check_circle_rounded
-                                : Icons.task_alt_rounded,
-                          ),
-                          label: Text(
-                            isDone
-                                ? 'Completed (Tap to Undo)'
-                                : 'Mark Lesson Complete',
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  illustration,
+                                  const SizedBox(height: 18),
+                                  body,
+                                ],
+                              );
+                            },
                           ),
                         ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+                        const SizedBox(height: 18),
+
+                        // Action Footer
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 10,
+                          alignment: WrapAlignment.spaceBetween,
                           children: [
-                            OutlinedButton.icon(
-                              onPressed: _lessonIndex > 0
-                                  ? () => setState(() => _lessonIndex--)
+                            FilledButton.icon(
+                              onPressed: _toggleComplete,
+                              style: isDone
+                                  ? FilledButton.styleFrom(
+                                      backgroundColor: const Color(0xFF16A34A),
+                                    )
                                   : null,
-                              icon: const Icon(Icons.arrow_back_rounded),
-                              label: const Text('Previous'),
+                              icon: Icon(
+                                isDone
+                                    ? Icons.check_circle_rounded
+                                    : Icons.task_alt_rounded,
+                              ),
+                              label: Text(
+                                isDone
+                                    ? loc.t('btn_completed_undo')
+                                    : loc.t('btn_mark_complete'),
+                              ),
                             ),
-                            const SizedBox(width: 8),
-                            FilledButton.tonalIcon(
-                              onPressed:
-                                  _lessonIndex < widget.module.lessons.length - 1
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: _lessonIndex > 0
+                                      ? () => setState(() => _lessonIndex--)
+                                      : null,
+                                  icon: const Icon(Icons.arrow_back_rounded),
+                                  label: Text(loc.t('btn_previous')),
+                                ),
+                                const SizedBox(width: 8),
+                                FilledButton.tonalIcon(
+                                  onPressed: _lessonIndex <
+                                          widget.module.lessons.length - 1
                                       ? () => setState(() => _lessonIndex++)
                                       : null,
-                              icon: const Icon(Icons.arrow_forward_rounded),
-                              label: const Text('Next Lesson'),
+                                  icon: const Icon(Icons.arrow_forward_rounded),
+                                  label: Text(loc.t('btn_next_lesson')),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
