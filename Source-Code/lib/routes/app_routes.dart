@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../screens/auth_screen.dart';
 import '../screens/calculator_screen.dart';
+import '../screens/cc_introduction_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/guide_screen.dart';
 import '../screens/history_screen.dart';
@@ -19,6 +20,7 @@ class AppRoutes {
   static const String calculator = '/calculator';
   static const String history = '/history';
   static const String guide = '/guide';
+  static const String ccIntro = '/cc-intro';
   static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -52,6 +54,11 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const GuideScreen(),
+        );
+      case ccIntro:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const CreativeCommonsIntroScreen(),
         );
       case profile:
         return MaterialPageRoute<void>(
