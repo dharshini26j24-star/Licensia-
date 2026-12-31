@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../screens/accessibility_screen.dart';
 import '../screens/admin_dashboard_screen.dart';
+import '../screens/analytics_screen.dart';
 import '../screens/assessment_screen.dart';
 import '../screens/auth_screen.dart';
 import '../screens/bookmarks_notes_screen.dart';
@@ -47,6 +48,7 @@ class AppRoutes {
   static const String bookmarksNotes = '/bookmarks-notes';
   static const String notifications = '/notifications';
   static const String admin = '/admin';
+  static const String analytics = '/analytics';
   static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -150,6 +152,11 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const AdminDashboardScreen(),
+        );
+      case analytics:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const AnalyticsScreen(),
         );
       case profile:
         return MaterialPageRoute<void>(

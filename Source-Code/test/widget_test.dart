@@ -5,6 +5,7 @@ import 'package:licensia/models/learning_module.dart';
 import 'package:licensia/models/notification_models.dart';
 import 'package:licensia/services/accessibility_service.dart';
 import 'package:licensia/services/admin_service.dart';
+import 'package:licensia/services/analytics_service.dart';
 import 'package:licensia/services/bookmarks_notes_service.dart';
 import 'package:licensia/services/cloud_functions_service.dart';
 import 'package:licensia/services/firebase_database_service.dart';
@@ -179,5 +180,20 @@ void main() {
     );
     expect(AdminService.instance.materials.length, initialMaterials + 1);
     AdminService.instance.lockAdminSession();
+  });
+
+  testWidgets('AnalyticsService builds learner and admin progress reports',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final learnerReport = await AnalyticsService.instance.buildLearnerReport();
+    final adminReport = await AnalyticsService.instance.buildAdminReport();
+
+    expect(learnerReport.totalLessons, greaterThan(0));
+    expect(learnerReport.topicPerformance, isNotEmpty);
+    expect(learnerReport.toSummaryText(), contains('LICENSIA Progress Report'));
+
+    expect(adminReport.totalUsers, greaterThan(0));
+    expect(adminReport.totalLessons, greaterThan(0));
+    expect(adminReport.topLearners, isNotEmpty);
   });
 }

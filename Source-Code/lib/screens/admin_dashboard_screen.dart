@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/admin_service.dart';
+import '../services/analytics_service.dart';
+import '../widgets/analytics_charts.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/licensia_card.dart';
 import '../widgets/responsive_layout.dart';
@@ -221,7 +223,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final isWide = !ResponsiveLayout.isMobile(context);
 
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           title: Row(
@@ -260,6 +262,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           bottom: const TabBar(
             isScrollable: true,
             tabs: [
+              Tab(icon: Icon(Icons.analytics_outlined), text: 'Analytics'),
               Tab(icon: Icon(Icons.people_outline), text: 'Users'),
               Tab(icon: Icon(Icons.school_outlined), text: 'Lessons'),
               Tab(icon: Icon(Icons.public_rounded), text: 'Licences'),
@@ -333,6 +336,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             Expanded(
               child: TabBarView(
                 children: [
+                  _buildAdminAnalyticsTab(context, service, isWide),
                   _buildUsersTab(context, service, isWide),
                   _buildLessonsTab(context, service, isWide),
                   _buildLicencesTab(context, service, isWide),
@@ -344,6 +348,98 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 0. Platform Admin Analytics Tab
+  // ---------------------------------------------------------------------------
+  Widget _buildAdminAnalyticsTab(
+    BuildContext context,
+    AdminService service,
+    bool isWide,
+  ) {
+    final theme = Theme.of(context);
+    final users = service.users;
+    final activeCount = users.where((u) => u.active).length;
+    final activeRate =
+        users.isEmpty ? 0.0 : (activeCount / users.length) * 100.0;
+    final publishedMats = service.materials.where((m) => m.published).length;
+    final publishRate = service.materials.isEmpty
+        ? 0.0
+        : (publishedMats / service.materials.length) * 100.0;
+    final avgLessons = users.isEmpty
+        ? 0.0
+        : users.fold<int>(0, (s, u) => s + u.completedLessons) / users.length;
+
+    final roleMetrics = [
+      TopicPerformanceMetric(
+        topic: 'Active Accounts',
+        percentage: activeRate,
+        detail: '$activeCount of ${users.length} users active',
+      ),
+      TopicPerformanceMetric(
+        topic: 'Published Learning Materials',
+        percentage: publishRate,
+        detail: '$publishedMats of ${service.materials.length} materials live',
+      ),
+      TopicPerformanceMetric(
+        topic: 'Average Curriculum Completion',
+        percentage: service.lessons.isEmpty
+            ? 0
+            : (avgLessons / service.lessons.length) * 100.0,
+        detail: '${avgLessons.toStringAsFixed(1)} avg lessons per learner',
+      ),
+    ];
+
+    final leaderboard = [...users]
+      ..sort((a, b) => b.completedLessons.compareTo(a.completedLessons));
+
+    return ListView(
+      padding: EdgeInsets.symmetric(horizontal: isWide ? 32 : 16, vertical: 14),
+      children: [
+        Text('Platform Analytics Overview', style: theme.textTheme.titleLarge),
+        const SizedBox(height: 12),
+        LicensiaCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Engagement & Content Health',
+                  style: theme.textTheme.titleMedium),
+              const SizedBox(height: 12),
+              TopicBarChart(metrics: roleMetrics),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        LicensiaCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Top Active Learners', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 10),
+              ...leaderboard.take(5).map(
+                    (u) => ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: CircleAvatar(
+                        child: Text(
+                          u.name.isNotEmpty ? u.name[0].toUpperCase() : 'U',
+                        ),
+                      ),
+                      title: Text(u.name),
+                      subtitle: Text('${u.email} • ${u.role.label}'),
+                      trailing: Chip(
+                        label: Text('${u.completedLessons} lessons'),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

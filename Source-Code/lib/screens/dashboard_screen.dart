@@ -332,6 +332,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final actions = [
       _QuickAction(
         label: LocaleService.instance.isTamil
+            ? 'பகுப்பாய்வு & அறிக்கை'
+            : 'Analytics & Reports',
+        icon: Icons.analytics_outlined,
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.analytics),
+      ),
+      _QuickAction(
+        label: LocaleService.instance.isTamil
             ? 'அறிவிப்புகள்'
             : 'Notifications',
         icon: Icons.notifications_outlined,
