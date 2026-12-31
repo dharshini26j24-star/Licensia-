@@ -13,6 +13,7 @@ import '../screens/license_comparison_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/quiz_screen.dart';
 import '../screens/real_life_examples_screen.dart';
+import '../screens/recommendations_screen.dart';
 import '../screens/welcome_screen.dart';
 
 /// Centralized named route definitions and generator for LICENSIA.
@@ -33,6 +34,7 @@ class AppRoutes {
   static const String learningModules = '/learning-modules';
   static const String quiz = '/quiz';
   static const String assessments = '/assessments';
+  static const String recommendations = '/recommendations';
   static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -101,6 +103,11 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const AssessmentHubScreen(),
+        );
+      case recommendations:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const RecommendationsScreen(),
         );
       case profile:
         return MaterialPageRoute<void>(

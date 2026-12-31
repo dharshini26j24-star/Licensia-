@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/assessment_models.dart';
 import '../routes/app_routes.dart';
 import '../services/assessment_service.dart';
+import '../services/recommendation_service.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/licensia_card.dart';
 import '../widgets/responsive_layout.dart';
@@ -408,13 +409,29 @@ class _AssessmentHubScreenState extends State<AssessmentHubScreen> {
                                         ),
                                       ),
                                     ),
-                                    FilledButton.icon(
-                                      onPressed: () => Navigator.of(context)
-                                          .pushNamed(AppRoutes.learningModules),
-                                      icon: const Icon(Icons.school_outlined),
-                                      label: const Text(
-                                        'Review Learning Modules',
-                                      ),
+                                    Wrap(
+                                      spacing: 10,
+                                      runSpacing: 8,
+                                      children: [
+                                        FilledButton.icon(
+                                          onPressed: () => Navigator.of(context)
+                                              .pushNamed(AppRoutes.recommendations),
+                                          icon: const Icon(
+                                            Icons.auto_awesome_outlined,
+                                          ),
+                                          label: const Text(
+                                            'View Smart Recommendations',
+                                          ),
+                                        ),
+                                        OutlinedButton.icon(
+                                          onPressed: () => Navigator.of(context)
+                                              .pushNamed(AppRoutes.learningModules),
+                                          icon: const Icon(Icons.school_outlined),
+                                          label: const Text(
+                                            'Review Learning Modules',
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
@@ -584,6 +601,8 @@ class _AssessmentRunnerScreenState extends State<AssessmentRunnerScreen> {
     int totalCorrect = 0;
     final Map<CompetencyDomain, int> domainCorrect = {};
     final Map<CompetencyDomain, int> domainTotal = {};
+    final List<String> correctIds = [];
+    final List<String> incorrectIds = [];
 
     for (int i = 0; i < _questions.length; i++) {
       final q = _questions[i];
@@ -591,8 +610,16 @@ class _AssessmentRunnerScreenState extends State<AssessmentRunnerScreen> {
       if (_answers[i] == q.correctIndex) {
         totalCorrect++;
         domainCorrect[q.domain] = (domainCorrect[q.domain] ?? 0) + 1;
+        correctIds.add(q.id);
+      } else {
+        incorrectIds.add(q.id);
       }
     }
+
+    await RecommendationService.instance.recordQuestionOutcomes(
+      correctIds: correctIds,
+      incorrectIds: incorrectIds,
+    );
 
     final domainScores = CompetencyDomain.values
         .map(

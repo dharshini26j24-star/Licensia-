@@ -4,6 +4,7 @@ import '../models/quiz_models.dart';
 import '../models/user_profile.dart';
 import '../routes/app_routes.dart';
 import '../services/profile_service.dart';
+import '../services/recommendation_service.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/licensia_card.dart';
 import '../widgets/responsive_layout.dart';
@@ -411,6 +412,21 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
     }
 
     final finalScore = _score;
+    final List<String> correctIds = [];
+    final List<String> incorrectIds = [];
+    for (int i = 0; i < widget.pack.questions.length; i++) {
+      final q = widget.pack.questions[i];
+      if (_selectedAnswers[i] == q.correctIndex) {
+        correctIds.add(q.id);
+      } else {
+        incorrectIds.add(q.id);
+      }
+    }
+    await RecommendationService.instance.recordQuestionOutcomes(
+      correctIds: correctIds,
+      incorrectIds: incorrectIds,
+    );
+
     await ProfileService.instance.addQuizEntry(
       QuizHistoryEntry(
         id: '${widget.pack.id}-${DateTime.now().millisecondsSinceEpoch}',
