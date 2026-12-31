@@ -107,10 +107,22 @@ class ProfileService {
   }
 
   Future<UserProfile> addQuizEntry(QuizHistoryEntry entry) async {
+    await loadProfile();
     final updated = _profile.copyWith(
       quizHistory: [entry, ..._profile.quizHistory],
-      completedModules:
-          (_profile.completedModules + 1).clamp(0, _profile.totalModules),
+    );
+    await saveProfile(updated);
+    return updated;
+  }
+
+  Future<UserProfile> syncModuleProgress({
+    required int completedModules,
+    required int totalModules,
+  }) async {
+    await loadProfile();
+    final updated = _profile.copyWith(
+      completedModules: completedModules.clamp(0, totalModules),
+      totalModules: totalModules,
     );
     await saveProfile(updated);
     return updated;

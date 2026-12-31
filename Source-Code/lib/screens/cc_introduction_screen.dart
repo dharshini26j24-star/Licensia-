@@ -305,6 +305,16 @@ class _CreativeCommonsIntroScreenState
                                 icon: const Icon(Icons.cases_outlined),
                                 label: const Text('Real-Life Examples'),
                               ),
+                              OutlinedButton.icon(
+                                onPressed: () => Navigator.of(context)
+                                    .pushNamed(AppRoutes.learningModules),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: const BorderSide(color: Colors.white70),
+                                ),
+                                icon: const Icon(Icons.school_outlined),
+                                label: const Text('Learning Modules'),
+                              ),
                             ],
                           ),
                         ],

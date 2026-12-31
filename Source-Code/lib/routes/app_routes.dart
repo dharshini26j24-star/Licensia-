@@ -7,8 +7,10 @@ import '../screens/cc_licenses_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/guide_screen.dart';
 import '../screens/history_screen.dart';
+import '../screens/learning_modules_screen.dart';
 import '../screens/license_comparison_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/quiz_screen.dart';
 import '../screens/real_life_examples_screen.dart';
 import '../screens/welcome_screen.dart';
 
@@ -27,6 +29,8 @@ class AppRoutes {
   static const String ccLicenses = '/cc-licenses';
   static const String licenseComparison = '/license-comparison';
   static const String realLifeExamples = '/real-life-examples';
+  static const String learningModules = '/learning-modules';
+  static const String quiz = '/quiz';
   static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -80,6 +84,16 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const RealLifeExamplesScreen(),
+        );
+      case learningModules:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const LearningModulesScreen(),
+        );
+      case quiz:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const QuizHubScreen(),
         );
       case profile:
         return MaterialPageRoute<void>(

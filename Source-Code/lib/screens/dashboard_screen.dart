@@ -323,6 +323,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildQuickNavigation(ColorScheme colors) {
     final actions = [
       _QuickAction(
+        label: 'Interactive Quizzes',
+        icon: Icons.quiz_outlined,
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.quiz),
+      ),
+      _QuickAction(
+        label: 'Learning Modules',
+        icon: Icons.school_outlined,
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.learningModules),
+      ),
+      _QuickAction(
         label: 'Learning Guides',
         icon: Icons.menu_book_outlined,
         onTap: _openGuide,
