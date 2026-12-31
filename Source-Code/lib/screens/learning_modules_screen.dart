@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/learning_module.dart';
 import '../models/user_profile.dart';
+import '../routes/app_routes.dart';
 import '../services/learning_progress_service.dart';
 import '../services/locale_service.dart';
 import '../services/profile_service.dart';
@@ -111,6 +112,12 @@ class _LearningModulesScreenState extends State<LearningModulesScreen> {
           appBar: AppBar(
             title: Text(loc.t('modules_title')),
             actions: [
+              IconButton(
+                tooltip: 'Offline Downloads & Sync',
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.offlineLearning),
+                icon: const Icon(Icons.download_for_offline_outlined),
+              ),
               const LanguageSwitcher(),
               if (completed > 0)
                 IconButton(

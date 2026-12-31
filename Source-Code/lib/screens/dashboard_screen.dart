@@ -332,6 +332,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final actions = [
       _QuickAction(
         label: LocaleService.instance.isTamil
+            ? 'ஆஃப்லைன் கற்றல்'
+            : 'Offline & Sync',
+        icon: Icons.download_for_offline_outlined,
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.offlineLearning),
+      ),
+      _QuickAction(
+        label: LocaleService.instance.isTamil
             ? 'குரல் & அணுகல்தன்மை'
             : 'Voice & Accessibility',
         icon: Icons.accessibility_new_rounded,

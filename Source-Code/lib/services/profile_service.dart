@@ -1,5 +1,6 @@
 import '../models/user_profile.dart';
 import 'auth_service.dart';
+import 'offline_sync_service.dart';
 import 'storage_service.dart';
 
 /// Persists and manages the active user profile across Android APK and Web Portal.
@@ -112,6 +113,7 @@ class ProfileService {
       quizHistory: [entry, ..._profile.quizHistory],
     );
     await saveProfile(updated);
+    await OfflineSyncService.instance.notifyDataChanged();
     return updated;
   }
 

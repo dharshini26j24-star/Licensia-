@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:licensia/app.dart';
 import 'package:licensia/core/app_localizations.dart';
+import 'package:licensia/models/learning_module.dart';
 import 'package:licensia/services/accessibility_service.dart';
 import 'package:licensia/services/locale_service.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:licensia/services/offline_sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -63,5 +64,17 @@ void main() {
     await tester.tap(find.text('120%'));
     await tester.pumpAndSettle();
     expect(AccessibilityService.instance.fontScale, closeTo(1.2, 0.01));
+  });
+
+  testWidgets('Offline sync service downloads modules for offline reading',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await OfflineSyncService.instance.clearAllDownloads();
+    final firstModule = LearningCurriculum.modules.first;
+
+    expect(OfflineSyncService.instance.isModuleDownloaded(firstModule.id), isFalse);
+    await OfflineSyncService.instance.downloadModule(firstModule);
+    expect(OfflineSyncService.instance.isModuleDownloaded(firstModule.id), isTrue);
+    expect(OfflineSyncService.instance.cachedSizeKb, greaterThan(0));
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../models/learning_module.dart';
+import 'offline_sync_service.dart';
 import 'profile_service.dart';
 import 'storage_service.dart';
 
@@ -102,5 +103,6 @@ class LearningProgressService {
       completedModules: completedCount,
       totalModules: totalCount,
     );
+    await OfflineSyncService.instance.notifyDataChanged();
   }
 }
