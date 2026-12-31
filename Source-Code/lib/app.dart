@@ -9,7 +9,9 @@ import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/profile_screen.dart';
+import 'services/accessibility_service.dart';
 import 'services/locale_service.dart';
+import 'services/voice_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/responsive_shell.dart';
 
@@ -35,9 +37,15 @@ class _LicensiaAppState extends State<LicensiaApp> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([_appState, LocaleService.instance]),
+      listenable: Listenable.merge([
+        _appState,
+        LocaleService.instance,
+        AccessibilityService.instance,
+      ]),
       builder: (context, _) {
         final l10n = LocaleService.instance.l10n;
+        final a11y = AccessibilityService.instance;
+
         final navItems = <NavigationItem>[
           NavigationItem(
             label: l10n.t('nav_home'),
@@ -87,15 +95,33 @@ class _LicensiaAppState extends State<LicensiaApp> {
         return MaterialApp(
           title: AppConfig.appName,
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
+          theme: a11y.highContrast ? AppTheme.highContrastLight : AppTheme.light,
+          darkTheme:
+              a11y.highContrast ? AppTheme.highContrastDark : AppTheme.dark,
           themeMode: _appState.themeMode,
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            return MediaQuery(
+              data: mq.copyWith(
+                textScaler: TextScaler.linear(a11y.fontScale),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
           onGenerateRoute: AppRoutes.onGenerateRoute,
-          home: ResponsiveShell(
-            selectedIndex: _appState.selectedIndex,
-            onDestinationSelected: _appState.setSelectedIndex,
-            items: navItems,
-            destinations: destinations,
+          home: Builder(
+            builder: (navContext) => ResponsiveShell(
+              selectedIndex: _appState.selectedIndex,
+              onDestinationSelected: (index) {
+                _appState.setSelectedIndex(index);
+                if (index >= 0 && index < navItems.length) {
+                  VoiceService.instance
+                      .announceNavigation(navContext, navItems[index].label);
+                }
+              },
+              items: navItems,
+              destinations: destinations,
+            ),
           ),
         );
       },

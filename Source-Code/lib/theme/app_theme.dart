@@ -144,4 +144,78 @@ abstract final class AppTheme {
       ),
     );
   }
+
+  /// WCAG AAA high-contrast light theme for enhanced legibility.
+  static ThemeData get highContrastLight {
+    const hcBlue = Color(0xFF0A3D91);
+    const hcBlack = Color(0xFF000000);
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: hcBlue,
+      brightness: Brightness.light,
+      primary: hcBlue,
+      onPrimary: pureWhite,
+      secondary: const Color(0xFF0B4F6C),
+      onSecondary: pureWhite,
+      surface: pureWhite,
+      onSurface: hcBlack,
+    );
+
+    return light.copyWith(
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: pureWhite,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: pureWhite,
+        foregroundColor: hcBlack,
+        elevation: 0,
+        surfaceTintColor: pureWhite,
+      ),
+      textTheme: light.textTheme.apply(
+        bodyColor: hcBlack,
+        displayColor: hcBlack,
+      ),
+      cardTheme: CardThemeData(
+        color: pureWhite,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: hcBlue, width: 2.0),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: hcBlue,
+          side: const BorderSide(color: hcBlue, width: 2.0),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+    );
+  }
+
+  /// WCAG AAA high-contrast dark theme.
+  static ThemeData get highContrastDark {
+    const hcYellowBlue = Color(0xFF90CAF9);
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: hcYellowBlue,
+      brightness: Brightness.dark,
+      primary: hcYellowBlue,
+      onPrimary: const Color(0xFF000000),
+      surface: const Color(0xFF000000),
+      onSurface: pureWhite,
+    );
+
+    return dark.copyWith(
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: const Color(0xFF000000),
+      cardTheme: CardThemeData(
+        color: const Color(0xFF0B1120),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: hcYellowBlue, width: 2.0),
+        ),
+      ),
+    );
+  }
 }

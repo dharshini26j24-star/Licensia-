@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_config.dart';
 import '../models/navigation_item.dart';
+import '../routes/app_routes.dart';
 import 'language_switcher.dart';
 import 'responsive_layout.dart';
 
@@ -37,7 +38,19 @@ class ResponsiveShell extends StatelessWidget {
             ],
           ),
           centerTitle: false,
-          actions: const [LanguageSwitcher()],
+          actions: [
+            Semantics(
+              button: true,
+              label: 'Voice and Accessibility settings',
+              child: IconButton(
+                tooltip: 'Voice & Accessibility',
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.accessibility),
+                icon: const Icon(Icons.accessibility_new_rounded),
+              ),
+            ),
+            const LanguageSwitcher(),
+          ],
         ),
         body: Row(
           children: [
@@ -69,7 +82,19 @@ class ResponsiveShell extends StatelessWidget {
       appBar: AppBar(
         title: const Text(AppConfig.appName),
         centerTitle: false,
-        actions: const [LanguageSwitcher()],
+        actions: [
+          Semantics(
+            button: true,
+            label: 'Voice and Accessibility settings',
+            child: IconButton(
+              tooltip: 'Voice & Accessibility',
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.accessibility),
+              icon: const Icon(Icons.accessibility_new_rounded),
+            ),
+          ),
+          const LanguageSwitcher(),
+        ],
       ),
       body: IndexedStack(index: selectedIndex, children: destinations),
       bottomNavigationBar: NavigationBar(

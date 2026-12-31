@@ -331,6 +331,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final l10n = LocaleService.instance.l10n;
     final actions = [
       _QuickAction(
+        label: LocaleService.instance.isTamil
+            ? 'குரல் & அணுகல்தன்மை'
+            : 'Voice & Accessibility',
+        icon: Icons.accessibility_new_rounded,
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.accessibility),
+      ),
+      _QuickAction(
         label: l10n.t('qa_knowledge'),
         icon: Icons.manage_search_rounded,
         onTap: () => Navigator.of(context).pushNamed(AppRoutes.knowledgeSearch),

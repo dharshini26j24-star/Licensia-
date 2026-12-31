@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../screens/accessibility_screen.dart';
 import '../screens/assessment_screen.dart';
 import '../screens/auth_screen.dart';
 import '../screens/calculator_screen.dart';
@@ -37,6 +38,7 @@ class AppRoutes {
   static const String assessments = '/assessments';
   static const String recommendations = '/recommendations';
   static const String knowledgeSearch = '/knowledge-search';
+  static const String accessibility = '/accessibility';
   static const String profile = '/profile';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -115,6 +117,11 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const KnowledgeSearchScreen(),
+        );
+      case accessibility:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const AccessibilityScreen(),
         );
       case profile:
         return MaterialPageRoute<void>(

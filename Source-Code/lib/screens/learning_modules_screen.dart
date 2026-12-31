@@ -9,6 +9,7 @@ import '../widgets/animated_fade_slide.dart';
 import '../widgets/language_switcher.dart';
 import '../widgets/licensia_card.dart';
 import '../widgets/responsive_layout.dart';
+import '../widgets/speak_button.dart';
 
 /// Interactive Learning Modules hub with Beginner, Intermediate, and Advanced
 /// tiers, persistent completion tracking, and lesson reader navigation.
@@ -660,6 +661,14 @@ class _ModuleLessonScreenState extends State<ModuleLessonScreen> {
                                   Text(
                                     loc.lessonSummary(_lesson),
                                     style: theme.textTheme.bodyLarge,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  SpeakButton(
+                                    id: 'lesson-tts-${_lesson.id}',
+                                    text:
+                                        '${loc.lessonTitle(_lesson)}. ${loc.lessonSummary(_lesson)}. '
+                                        '${loc.lessonTakeaways(_lesson).join('. ')}. '
+                                        '${loc.lessonExampleTitle(_lesson)}: ${loc.lessonExampleBody(_lesson)}',
                                   ),
                                   const SizedBox(height: 16),
                                   Text(

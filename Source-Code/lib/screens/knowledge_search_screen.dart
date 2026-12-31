@@ -7,6 +7,7 @@ import '../services/profile_service.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/licensia_card.dart';
 import '../widgets/responsive_layout.dart';
+import '../widgets/speak_button.dart';
 
 /// Searchable Knowledge Centre assistant for legal terms, Creative Commons
 /// license rules, and educational questions with clear legal-advice escalation.
@@ -386,6 +387,11 @@ class _KnowledgeCard extends StatelessWidget {
                     Text(entry.title, style: theme.textTheme.titleMedium),
                   ],
                 ),
+              ),
+              SpeakButton(
+                id: 'kb-tts-${entry.id}',
+                text: '${entry.title}. ${entry.simpleAnswer}',
+                compact: true,
               ),
               IconButton(
                 tooltip: isBookmarked ? 'Bookmarked' : 'Bookmark answer',
