@@ -8,6 +8,7 @@ import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/profile_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/responsive_shell.dart';
 
@@ -49,6 +50,12 @@ class _LicensiaAppState extends State<LicensiaApp> {
       icon: Icons.menu_book_outlined,
       selectedIcon: Icons.menu_book,
     ),
+    NavigationItem(
+      label: 'Profile',
+      route: AppRoutes.profile,
+      icon: Icons.person_outline_rounded,
+      selectedIcon: Icons.person_rounded,
+    ),
   ];
 
   @override
@@ -67,6 +74,7 @@ class _LicensiaAppState extends State<LicensiaApp> {
           const CalculatorScreen(),
           const HistoryScreen(),
           const GuideScreen(),
+          const ProfileScreen(),
         ];
 
         return MaterialApp(
