@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/cc_license_detail.dart';
 import '../models/user_profile.dart';
+import '../routes/app_routes.dart';
 import '../services/profile_service.dart';
 import '../widgets/animated_fade_slide.dart';
 import '../widgets/licensia_card.dart';
@@ -45,10 +46,10 @@ class CcLicensesScreen extends StatelessWidget {
                         ),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Column(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             'COMPLETE CC 4.0 GUIDE',
                             style: TextStyle(
                               color: Colors.white70,
@@ -57,8 +58,8 @@ class CcLicensesScreen extends StatelessWidget {
                               fontSize: 12,
                             ),
                           ),
-                          SizedBox(height: 6),
-                          Text(
+                          const SizedBox(height: 6),
+                          const Text(
                             'Explore All 6 Creative Commons Licenses',
                             style: TextStyle(
                               color: Colors.white,
@@ -66,11 +67,22 @@ class CcLicensesScreen extends StatelessWidget {
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          SizedBox(height: 8),
-                          Text(
+                          const SizedBox(height: 8),
+                          const Text(
                             'Select any license to study its permissions, restrictions, '
                             'attribution requirements, and real-world examples.',
                             style: TextStyle(color: Colors.white, height: 1.4),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: () => Navigator.of(context)
+                                .pushNamed(AppRoutes.licenseComparison),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: colors.primary,
+                            ),
+                            icon: const Icon(Icons.table_chart_outlined),
+                            label: const Text('Compare All 6 Licenses'),
                           ),
                         ],
                       ),
