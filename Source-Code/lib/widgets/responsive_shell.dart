@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_config.dart';
 import '../models/navigation_item.dart';
+import 'responsive_layout.dart';
 
-/// Adaptive shell that renders a bottom NavigationBar on mobile/APK
-/// and a NavigationRail + portal header on wide/Web Portal screens.
+/// Adaptive shell supporting Mobile (NavigationBar), Tablet (compact NavigationRail),
+/// and Desktop (extended NavigationRail + portal header).
 class ResponsiveShell extends StatelessWidget {
   const ResponsiveShell({
     super.key,
@@ -21,21 +22,28 @@ class ResponsiveShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final isWide = width >= AppConfig.webBreakpoint;
+    final isDesktop = ResponsiveLayout.isDesktop(context);
+    final isTablet = ResponsiveLayout.isTablet(context);
 
-    if (isWide) {
+    if (isDesktop || isTablet) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('${AppConfig.appName} — ${AppConfig.appTagline}'),
+          title: Row(
+            children: [
+              Icon(Icons.verified_user_rounded, color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: 10),
+              const Text(AppConfig.appName),
+            ],
+          ),
           centerTitle: false,
         ),
         body: Row(
           children: [
             NavigationRail(
+              extended: isDesktop,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
-              labelType: NavigationRailLabelType.all,
+              labelType: isDesktop ? NavigationRailLabelType.none : NavigationRailLabelType.all,
               destinations: items
                   .map(
                     (item) => NavigationRailDestination(
@@ -56,6 +64,10 @@ class ResponsiveShell extends StatelessWidget {
     }
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text(AppConfig.appName),
+        centerTitle: false,
+      ),
       body: IndexedStack(index: selectedIndex, children: destinations),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex,
