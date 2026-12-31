@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../screens/auth_screen.dart';
 import '../screens/calculator_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/guide_screen.dart';
@@ -12,6 +13,7 @@ class AppRoutes {
 
   static const String home = '/';
   static const String welcome = '/welcome';
+  static const String auth = '/auth';
   static const String dashboard = '/dashboard';
   static const String calculator = '/calculator';
   static const String history = '/history';
@@ -23,6 +25,11 @@ class AppRoutes {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const WelcomeScreen(),
+        );
+      case auth:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const AuthScreen(),
         );
       case dashboard:
         return MaterialPageRoute<void>(
