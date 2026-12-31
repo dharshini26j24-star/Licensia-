@@ -4,12 +4,14 @@ import '../screens/calculator_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/guide_screen.dart';
 import '../screens/history_screen.dart';
+import '../screens/welcome_screen.dart';
 
 /// Centralized named route definitions and generator for LICENSIA.
 class AppRoutes {
   const AppRoutes._();
 
   static const String home = '/';
+  static const String welcome = '/welcome';
   static const String dashboard = '/dashboard';
   static const String calculator = '/calculator';
   static const String history = '/history';
@@ -17,6 +19,11 @@ class AppRoutes {
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case welcome:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const WelcomeScreen(),
+        );
       case dashboard:
         return MaterialPageRoute<void>(
           settings: settings,
